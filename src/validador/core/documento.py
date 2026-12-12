@@ -8,6 +8,22 @@ from lxml import etree
 from .deteccao import InfoDocumento, NS_CTE, NS_NFE
 
 
+def xpath_legivel(el: etree._Element) -> str:
+    """Caminho legível, ex.: /NFe/infNFe/det[2]/prod/vProd."""
+    partes = []
+    atual = el
+    while atual is not None:
+        nome = etree.QName(atual).localname
+        pai = atual.getparent()
+        if pai is not None:
+            irmaos = [s for s in pai if s.tag == atual.tag]
+            if len(irmaos) > 1:
+                nome += f"[{irmaos.index(atual) + 1}]"
+        partes.append(nome)
+        atual = pai
+    return "/" + "/".join(reversed(partes))
+
+
 class DocumentoFiscal:
     def __init__(self, info: InfoDocumento):
         self.info = info
@@ -33,18 +49,7 @@ class DocumentoFiscal:
             return None
 
     def xpath_de(self, el: etree._Element) -> str:
-        partes = []
-        atual = el
-        while atual is not None:
-            nome = etree.QName(atual).localname
-            pai = atual.getparent()
-            if pai is not None:
-                irmaos = [s for s in pai if s.tag == atual.tag]
-                if len(irmaos) > 1:
-                    nome += f"[{irmaos.index(atual) + 1}]"
-            partes.append(nome)
-            atual = pai
-        return "/" + "/".join(reversed(partes))
+        return xpath_legivel(el)
 
     def linha_de(self, el: etree._Element) -> int | None:
         return el.sourceline
