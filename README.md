@@ -9,7 +9,7 @@ Casos de uso:
 
 Tudo roda **offline**: o app nunca acessa a internet. Os schemas novos entram pelo zip oficial do portal, baixado e colocado numa pasta.
 
-> **Status:** núcleo e linha de comando prontos (plano 1). Ainda **não** existem: verificação de assinatura digital e protocolo, as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE), interface gráfica, relatório HTML/PDF e executável portátil. Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e o [plano 1](docs/superpowers/plans/2026-12-12-plano-1-nucleo-cli.md).
+> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo (planos 1 e 2) prontos. Ainda **não** existem: as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE), interface gráfica, relatório HTML/PDF e executável portátil. Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e o [plano 1](docs/superpowers/plans/2026-12-12-plano-1-nucleo-cli.md).
 
 ## O que valida hoje
 
@@ -32,6 +32,19 @@ Para cada arquivo, o pipeline executa:
 | `NFE-EMIT-CMUN-UF` | 273 | município do emitente pertence à UF |
 | `NFE-CFOP-TPNF` | — (aviso) | CFOP de entrada/saída × `tpNF` |
 | `NFE-EMIT-CMUN-EXISTE` | — (aviso) | município existe na tabela do IBGE |
+
+### Assinatura, certificado e protocolo (offline)
+
+| Verificação | Resultado |
+|---|---|
+| Digest do `infNFe`/`infCte` e `SignatureValue` não conferem (XML alterado depois de assinado) | ERRO **297** (código a confirmar no MOC) |
+| Estrutura/algoritmo fora do padrão, `Reference` errada, assinatura duplicada ou fora do lugar | ERRO **298** (código a confirmar no MOC) |
+| Certificado fora da validade **na data de emissão**, titular diferente do emitente, cadeia ICP-Brasil não validada | AVISO, sem código |
+| `protNFe`/`protCTe` de outra nota, `digVal` ≠ digest da assinatura, sem protocolo no `*Proc` | ERRO, sem código |
+| `cStat` não autorizado, `nProt` inválido, `dhRecbto` anterior à emissão, XML assinado sem protocolo | AVISO, sem código |
+| Documento sem assinatura | INFO (caso de pré-transmissão) |
+
+O certificado A1 do usuário **não é usado**: a verificação usa a chave pública que vem no próprio XML e as ACs da ICP-Brasil embutidas em `base_embutida/certificados/icp-brasil/`.
 
 Notas com ICMS desonerado ou serviços (ISSQN) geram **aviso** em vez de 564/610, porque a regra não é conclusiva nesses casos. Regras sem código confirmado no MOC nunca recebem código de rejeição.
 
