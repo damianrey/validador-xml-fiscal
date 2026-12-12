@@ -159,6 +159,16 @@ class JanelaPrincipal(QMainWindow):
                 self.filtro_camada.blockSignals(False)
         self._aplicar_filtros()
 
+    def mostrar_avisos_iniciais(self) -> list[str]:
+        msgs: list[str] = []
+        if self.config.problema:
+            msgs.append(self.config.problema)
+        for caminho, erro in self.amb.erros_importacao:
+            msgs.append(f"Não foi possível importar {caminho.name}: {erro}")
+        if msgs:
+            self.avisar("\n".join(msgs))
+        return msgs
+
     def atualizar_rotulo_base(self) -> None:
         self.rotulo_base.setText("  " + indicador_base(self.amb))
 
@@ -427,5 +437,6 @@ class JanelaPrincipal(QMainWindow):
         self._parar_lote()
         if self.pasta_config is not None:
             self._aplicar_filtros()
-            self.config.salvar(self.pasta_config)
+            if not self.config.salvar(self.pasta_config):
+                self.avisar(f"Não foi possível salvar as preferências em {self.pasta_config}")
         super().closeEvent(ev)

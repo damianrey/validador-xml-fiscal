@@ -45,6 +45,10 @@ def test_main_sem_flags_chama_freeze_support_primeiro_e_abre_caminhos(monkeypatc
                     ordem.append("status")
             return S()
 
+        def mostrar_avisos_iniciais(self):
+            ordem.append("avisos")
+            return []
+
         def abrir_caminhos(self, caminhos):
             ordem.append(("abrir", caminhos))
 
@@ -55,3 +59,39 @@ def test_main_sem_flags_chama_freeze_support_primeiro_e_abre_caminhos(monkeypatc
     assert app.main([str(tmp_path / "a.xml")]) == 7
     assert ordem[0] == "freeze" and ordem[1] == "qapp"
     assert ("abrir", [tmp_path / "a.xml"]) in ordem and "show" in ordem
+
+
+def test_main_mostra_avisos_iniciais_entre_show_e_abrir(monkeypatch, tmp_path):
+    ordem = []
+    monkeypatch.setattr(app.multiprocessing, "freeze_support", lambda: None)
+
+    class FakeApp:
+        def __init__(self, argv):
+            pass
+
+        def exec(self):
+            return 0
+
+    class FakeJanela:
+        def __init__(self, *a, **k):
+            pass
+
+        def show(self):
+            ordem.append("show")
+
+        def statusBar(self):
+            raise AssertionError("portátil: sem mensagem")
+
+        def mostrar_avisos_iniciais(self):
+            ordem.append("avisos")
+            return []
+
+        def abrir_caminhos(self, caminhos):
+            ordem.append("abrir")
+
+    monkeypatch.setattr(app, "QApplication", FakeApp)
+    monkeypatch.setattr(app, "JanelaPrincipal", FakeJanela)
+    monkeypatch.setattr(app, "pasta_dados", lambda: (tmp_path, True))
+    monkeypatch.setattr(app.Ambiente, "padrao", staticmethod(lambda **k: None))
+    app.main([str(tmp_path / "a.xml")])
+    assert ordem == ["show", "avisos", "abrir"]

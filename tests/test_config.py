@@ -37,3 +37,14 @@ def test_salvar_sem_permissao_devolve_false(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "write_text", falha)
     assert Config().salvar(tmp_path) is False
     assert Config().salvar(tmp_path / "nao" / "existe") is False
+
+
+def test_config_corrompido_preenche_problema(tmp_path):
+    (tmp_path / "config.ini").write_bytes(b"\xff\xfe\x00 isto nao e ini [[[")
+    assert "config.ini" in Config.carregar(tmp_path).problema
+
+
+def test_config_ausente_ou_valido_nao_tem_problema(tmp_path):
+    assert Config.carregar(tmp_path).problema == ""
+    Config(ultima_pasta="x").salvar(tmp_path)
+    assert Config.carregar(tmp_path).problema == ""

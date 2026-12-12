@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     if not portatil:
         janela.statusBar().showMessage(
             f"Sem permissão de gravação ao lado do programa; dados em {pasta}", 15000)
+    janela.mostrar_avisos_iniciais()
     caminhos = [Path(a) for a in args if not a.startswith("--")]
     if caminhos:
         janela.abrir_caminhos(caminhos)
