@@ -8,15 +8,19 @@ from pathlib import Path
 
 from lxml import etree
 
+from .base.cadeia_icp import CadeiaICP
 from .base.catalogo import carregar_catalogo
 from .base.importador import ErroImportacao, importar_pendentes
 from .base.paths import pasta_dados, pasta_embutida
 from .base.registro import RegistroBase
 from .base.tabelas import Tabelas
 from .core.achado import Achado, Camada, ResultadoArquivo, Severidade
+from .core.assinatura import verificar_assinatura
+from .core.certificado import achados_certificado, cnpj_do_certificado, titular_do_certificado
 from .core.deteccao import detectar
 from .core.documento import DocumentoFiscal
 from .core.leitura import ler_xml
+from .core.protocolo import verificar_protocolo
 from .core.xsd import validar_xsd
 from .regras.motor import VERSAO_REGRAS, carregar_regras, executar_regras, provavel_rejeicao
 
@@ -26,6 +30,7 @@ class Ambiente:
     registro: RegistroBase
     tabelas: Tabelas
     erros_importacao: list[tuple[Path, ErroImportacao]] = field(default_factory=list)
+    cadeia: CadeiaICP = field(default_factory=CadeiaICP.vazia)
 
     def __post_init__(self) -> None:
         carregar_regras()  # idempotente: garante que as regras estão registradas
@@ -38,7 +43,8 @@ class Ambiente:
         importados = importar_pendentes(dados / "pacotes", dados / "base", catalogo, lambda _: None)
         erros = [(p, r) for p, r in importados if isinstance(r, ErroImportacao)]
         return cls(RegistroBase([emb / "schemas", dados / "base"]),
-                   Tabelas(emb / "tabelas"), erros)
+                   Tabelas(emb / "tabelas"), erros,
+                   CadeiaICP.carregar(emb / "certificados" / "icp-brasil"))
 
 
 def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
@@ -69,6 +75,18 @@ def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
         res.pacote_id = pacote.pl_id
         res.achados.extend(validar_xsd(arvore, info, pacote))
     res.achados.extend(executar_regras(doc, amb.tabelas))
+    ass, ach = verificar_assinatura(info)
+    res.achados.extend(ach)
+    if ass.presente and ass.certificado is not None:
+        res.achados.extend(achados_certificado(ass.certificado, info, amb.cadeia))
+        if ass.integra:
+            cnpj = cnpj_do_certificado(ass.certificado) or "não identificado"
+            res.achados.append(Achado(
+                Severidade.INFO, Camada.ASSINATURA,
+                f"Assinatura do emitente íntegra (titular: "
+                f"{titular_do_certificado(ass.certificado)}, CNPJ {cnpj})",
+                "MOC 7.0 – assinatura digital"))
+    res.achados.extend(verificar_protocolo(info, ass))
     res.provavel_rejeicao = provavel_rejeicao(res.achados)
 
 

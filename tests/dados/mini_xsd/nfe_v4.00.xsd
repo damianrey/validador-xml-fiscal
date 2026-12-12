@@ -33,6 +33,7 @@
           <xs:attribute name="Id" type="xs:string" use="required"/>
         </xs:complexType>
       </xs:element>
+      <xs:any namespace="http://www.w3.org/2000/09/xmldsig#" processContents="skip" minOccurs="0"/>
     </xs:sequence></xs:complexType>
   </xs:element>
 </xs:schema>
