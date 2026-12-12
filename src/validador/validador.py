@@ -9,9 +9,10 @@ from pathlib import Path
 from lxml import etree
 
 from .base.cadeia_icp import CadeiaICP
-from .base.catalogo import carregar_catalogo
+from .base.catalogo import EntradaCatalogo, carregar_catalogo
 from .base.importador import ErroImportacao, importar_pendentes
 from .base.paths import pasta_dados, pasta_embutida
+from .base.pacote import PacoteSchemas
 from .base.registro import RegistroBase
 from .base.tabelas import Tabelas
 from .core.achado import Achado, Camada, ResultadoArquivo, Severidade
@@ -31,6 +32,8 @@ class Ambiente:
     tabelas: Tabelas
     erros_importacao: list[tuple[Path, ErroImportacao]] = field(default_factory=list)
     cadeia: CadeiaICP = field(default_factory=CadeiaICP.vazia)
+    dados: Path | None = None
+    catalogo: list[EntradaCatalogo] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         carregar_regras()  # idempotente: garante que as regras estão registradas
@@ -46,7 +49,17 @@ class Ambiente:
         erros = [(p, r) for p, r in importados if isinstance(r, ErroImportacao)]
         return cls(RegistroBase([emb / "schemas", dados / "base"]),
                    Tabelas(emb / "tabelas"), erros,
-                   CadeiaICP.carregar(emb / "certificados" / "icp-brasil"))
+                   CadeiaICP.carregar(emb / "certificados" / "icp-brasil"),
+                   dados=dados, catalogo=catalogo)
+
+    def recarregar_base(self, perguntar_vigencia: Callable[[str], date | None]
+                        ) -> list[tuple[Path, PacoteSchemas | ErroImportacao]]:
+        if self.dados is None:
+            return []
+        resultados = importar_pendentes(self.dados / "pacotes", self.dados / "base",
+                                        self.catalogo, perguntar_vigencia)
+        self.registro = RegistroBase(self.registro.diretorios)
+        return resultados
 
 
 def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
@@ -117,3 +130,13 @@ def validar_pasta(pasta: Path, amb: Ambiente, recursivo: bool = False) -> Iterat
     for arq in sorted((p for p in varre if p.is_file() and p.suffix.lower() == ".xml"),
                       key=lambda p: str(p).lower()):
         yield validar_arquivo(arq, amb)
+
+
+def indicador_base(amb: Ambiente) -> str:
+    texto = f"Base: {len(amb.registro.pacotes)} pacotes"
+    if amb.dados is not None:
+        novos = sum(1 for z in (amb.dados / "pacotes").glob("*.zip")
+                    if not (amb.dados / "base" / z.stem).exists())
+        if novos:
+            texto += f" · {novos} zips novos em pacotes (use Recarregar)"
+    return texto

@@ -16,6 +16,7 @@ def _aviso(msg: str) -> Achado:
 
 class RegistroBase:
     def __init__(self, diretorios: list[Path]):
+        self.diretorios = list(diretorios)
         self.pacotes: list[PacoteSchemas] = []
         for raiz in diretorios:
             if not raiz.is_dir():
@@ -24,13 +25,22 @@ class RegistroBase:
                 if (sub / ARQUIVO).exists():
                     self.pacotes.append(PacoteSchemas.carregar(sub))
 
+    def definir_ativo(self, pl_id: str, ativo: bool) -> None:
+        for p in self.pacotes:
+            if p.pl_id == pl_id:
+                p.ativo = ativo
+                p.salvar()
+                return
+        raise KeyError(pl_id)
+
     @staticmethod
     def _cobre(p: PacoteSchemas, data: date) -> bool:
         return p.vigencia_inicio <= data and (p.vigencia_fim is None or data <= p.vigencia_fim)
 
     def selecionar(self, documento: str, layout: str, data: date,
                    mensagem: str | None = None) -> tuple[PacoteSchemas | None, list[Achado]]:
-        cand = [p for p in self.pacotes if p.documento == documento and p.layout == layout]
+        cand = [p for p in self.pacotes
+                if p.ativo and p.documento == documento and p.layout == layout]
         # prefere pacotes que contêm o schema da mensagem (ex.: nfeProc); se nenhum tem, segue
         cand = [p for p in cand if mensagem in p.xsd_raiz] or cand if mensagem else cand
         if not cand:

@@ -21,6 +21,7 @@ class PacoteSchemas:
     xsd_raiz: dict[str, str]
     origem: str  # "embutida" | "importada"
     divergente: bool = False
+    ativo: bool = True
 
     def salvar(self) -> None:
         dados = {
@@ -28,7 +29,7 @@ class PacoteSchemas:
             "vigencia_inicio": self.vigencia_inicio.isoformat(),
             "vigencia_fim": self.vigencia_fim.isoformat() if self.vigencia_fim else None,
             "confirmada": self.confirmada, "xsd_raiz": self.xsd_raiz,
-            "origem": self.origem, "divergente": self.divergente,
+            "origem": self.origem, "divergente": self.divergente, "ativo": self.ativo,
         }
         (self.diretorio / ARQUIVO).write_text(
             json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -41,5 +42,5 @@ class PacoteSchemas:
             vigencia_inicio=date.fromisoformat(d["vigencia_inicio"]),
             vigencia_fim=date.fromisoformat(d["vigencia_fim"]) if d.get("vigencia_fim") else None,
             confirmada=d["confirmada"], xsd_raiz=d["xsd_raiz"], origem=d["origem"],
-            divergente=d.get("divergente", False),
+            divergente=d.get("divergente", False), ativo=d.get("ativo", True),
         )
