@@ -159,14 +159,14 @@ Sem servidor, sem hospedagem: a empresa não usa GitHub e o app não depende de 
 - Regras (código).
 
 **Atualização de schemas (drop-in do zip oficial):**
-- Pasta de pacotes: `%LOCALAPPDATA%\ValidadorXMLFiscal\pacotes\` (botão "Abrir pasta de pacotes"). Também aceita arrastar o zip para a janela, que o copia para essa pasta.
+- Pasta de pacotes: `<pasta do executável>\pacotes\` (botão "Abrir pasta de pacotes"). Também aceita arrastar o zip para a janela, que o copia para essa pasta.
 - O usuário baixa o `PL_...zip` do Portal Nacional da NF-e ou do Portal do CT-e pelo navegador e coloca na pasta, sem alterar.
 - Ao abrir o app ou em "Recarregar base", cada zip novo é importado:
   1. **Inspeção segura**: só aceita `.xsd` (ignora documentação, recusa executáveis), bloqueia path traversal e zip bomb (limite de tamanho descompactado).
   2. **Identificação**: documento, layout e versão do PL a partir do nome do zip e do conteúdo dos XSDs (atributos de versão / comentários de versão).
   3. **Compilação**: compila os XSDs raiz com lxml com acesso à rede desabilitado (resolver local, `no_network=True`); falha = pacote rejeitado com mensagem clara.
   4. **Vigência**: se o PL está no catálogo (por identificação e, quando houver, hash), aplica a vigência do catálogo. Se não está, o app pergunta "a partir de quando este pacote vale?" (sugestão: data de hoje) e o pacote fica marcado **"vigência não confirmada"** — essa marca aparece em todo relatório que o usar. Quando uma versão futura do app trouxer o PL no catálogo, a vigência confirmada substitui a informada.
-- Pacotes importados ficam extraídos em `%LOCALAPPDATA%\ValidadorXMLFiscal\base\<PL>\`; o zip original permanece na pasta de pacotes. Pacote pode ser desativado/removido pela interface ("Gerenciar base").
+- Pacotes importados ficam extraídos em `<pasta do executável>\base\<PL>\`; o zip original permanece na pasta de pacotes. Pacote pode ser desativado/removido pela interface ("Gerenciar base").
 - Precedência quando dois pacotes cobrem a mesma data: o de vigência confirmada vence; entre iguais, o mais recente.
 - Levar para outras máquinas = copiar o zip para a pasta de pacotes de cada uma. Opcional: configurar uma pasta de rede adicional que o app também lê (somente leitura).
 - Integridade: confia-se na origem oficial (portal gov.br baixado pelo usuário); quando o hash do PL estiver no catálogo, divergência = AVISO "conteúdo difere do PL oficial conhecido".
@@ -208,8 +208,21 @@ Janela única:
 
 ## 11. Distribuição
 
-- PyInstaller (modo onedir) empacotado em ZIP ou instalador Inno Setup; versão do app e da base visíveis em "Sobre".
-- Sem necessidade de admin; dados em `%LOCALAPPDATA%`.
+- **Portátil, sem instalação**: distribuído como uma pasta compactada em ZIP; basta extrair em qualquer lugar (pasta local, pendrive, compartilhamento) e rodar `ValidadorXMLFiscal.exe`. Sem instalador, sem admin, sem registro do Windows.
+- Empacotamento com PyInstaller em modo **onedir** (exe + pasta `_internal`): inicia rápido e gera menos falso positivo de antivírus que o modo onefile, que extrai tudo para uma pasta temporária a cada execução. Se for exigido um único `.exe`, avaliar Nuitka onefile.
+- Tudo que o app grava fica **ao lado do executável**:
+  ```
+  ValidadorXMLFiscal\
+    ValidadorXMLFiscal.exe
+    _internal\        # runtime + base embutida (somente leitura)
+    pacotes\          # zips de PL colocados pelo usuário
+    base\             # PLs importados (extraídos)
+    config.ini        # preferências (pasta de rede adicional, filtros, última pasta)
+    logs\
+  ```
+- Se a pasta do executável não for gravável (ex.: compartilhamento somente leitura, `Program Files`), o app avisa e usa `%LOCALAPPDATA%\ValidadorXMLFiscal\` como alternativa, indicando no "Sobre" qual pasta de dados está em uso.
+- Atualizar o app = substituir o exe e `_internal\`; `pacotes\`, `base\` e `config.ini` são preservados.
+- Versão do app e da base visíveis em "Sobre".
 
 ## 12. Fase 2 (fora da v1, mas o design não pode impedir)
 
