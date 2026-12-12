@@ -40,7 +40,7 @@ def assinar_elemento(doc: etree._Element, pki: Pki, algoritmo: str = "sha1",
                      prefixo: str | None = None) -> str:
     """Assina doc (NFe/CTe) in place e devolve o DigestValue (base64)."""
     alg_sig, alg_dig, h_cls, h_lib = ALGOS[algoritmo]
-    inf = next(c for c in doc if etree.QName(c).localname in ("infNFe", "infCte"))
+    inf = next(c for c in doc if etree.QName(c).localname in ("infNFe", "infCte", "infProt"))
     sig = etree.Element(f"{{{DS}}}Signature", nsmap={prefixo: DS})
     inf.addnext(sig)
     si = _e(sig, "SignedInfo")
