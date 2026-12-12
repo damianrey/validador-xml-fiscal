@@ -1,0 +1,116 @@
+"""Motor de regras: registro, filtragem por documento/modelo/vigência e execução."""
+from __future__ import annotations
+
+import importlib
+import pkgutil
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from datetime import date
+from typing import TypeVar
+
+from lxml import etree
+
+from ..base.tabelas import Tabelas
+from ..core.achado import Achado, Camada, Severidade
+from ..core.documento import DocumentoFiscal
+
+VERSAO_REGRAS = "1.0.0"
+T = TypeVar("T")
+
+
+@dataclass(frozen=True)
+class MetaRegra:
+    id: str
+    codigo_rejeicao: str | None
+    documentos: frozenset[str]
+    modelos: frozenset[int]
+    vigencia: tuple[date, date | None]
+    fonte: str
+    severidade: Severidade
+    ordem: int
+
+
+class CampoAusente(Exception):
+    """Campo necessário à regra não existe; o XSD já reporta a ausência."""
+
+
+def exigir(valor: T | None) -> T:
+    if valor is None:
+        raise CampoAusente()
+    return valor
+
+
+class ContextoRegra:
+    def __init__(self, doc: DocumentoFiscal, tabelas: Tabelas, meta: MetaRegra):
+        self.doc, self.tabelas, self.meta = doc, tabelas, meta
+
+    def achado(self, mensagem: str, el: etree._Element | None = None,
+               detalhe: str | None = None) -> Achado:
+        return Achado(
+            self.meta.severidade, Camada.REGRA, mensagem, self.meta.fonte,
+            codigo_rejeicao=self.meta.codigo_rejeicao, detalhe=detalhe,
+            xpath=self.doc.xpath_de(el) if el is not None else None,
+            linha=self.doc.linha_de(el) if el is not None else None,
+            regra_id=self.meta.id)
+
+
+FuncaoRegra = Callable[[ContextoRegra], Iterable[Achado]]
+REGRAS: list[tuple[MetaRegra, FuncaoRegra]] = []
+
+
+def regra(*, id: str, codigo_rejeicao: str | None, documentos, modelos,
+          vigencia: tuple[date, date | None], fonte: str,
+          severidade: Severidade = Severidade.ERRO, ordem: int = 500):
+    meta = MetaRegra(id, codigo_rejeicao, frozenset(documentos), frozenset(modelos),
+                     vigencia, fonte, severidade, ordem)
+
+    def decorador(func: FuncaoRegra) -> FuncaoRegra:
+        if any(m.id == id for m, _ in REGRAS):
+            raise ValueError(f"Regra duplicada: {id}")
+        REGRAS.append((meta, func))
+        return func
+    return decorador
+
+
+def _aplica(meta: MetaRegra, doc: DocumentoFiscal) -> bool:
+    info = doc.info
+    if info.documento not in meta.documentos or info.modelo not in meta.modelos:
+        return False
+    if info.dh_emi is None:
+        return True
+    d = info.dh_emi.date()
+    ini, fim = meta.vigencia
+    return ini <= d and (fim is None or d <= fim)
+
+
+def executar_regras(doc: DocumentoFiscal, tabelas: Tabelas,
+                    regras: list[tuple[MetaRegra, FuncaoRegra]] | None = None) -> list[Achado]:
+    achados: list[Achado] = []
+    for meta, func in sorted(REGRAS if regras is None else regras, key=lambda r: r[0].ordem):
+        if not _aplica(meta, doc):
+            continue
+        try:
+            achados.extend(func(ContextoRegra(doc, tabelas, meta)))
+        except CampoAusente:
+            continue
+        except Exception as e:  # noqa: BLE001 — uma regra com defeito não derruba o lote
+            achados.append(Achado(
+                Severidade.AVISO, Camada.REGRA,
+                f"Falha interna ao executar regra {meta.id}: {e}", meta.fonte, regra_id=meta.id))
+    return achados
+
+
+def provavel_rejeicao(achados: list[Achado]) -> Achado | None:
+    for camada in (Camada.XSD, Camada.ASSINATURA, Camada.REGRA):
+        for a in achados:
+            if a.camada == camada and a.severidade == Severidade.ERRO and a.codigo_rejeicao:
+                return a
+    return None
+
+
+def carregar_regras() -> None:
+    """Importa os módulos de regras para que seus decorators as registrem."""
+    for sub in ("nfe",):
+        pacote = importlib.import_module(f"validador.regras.{sub}")
+        for m in pkgutil.iter_modules(pacote.__path__):
+            importlib.import_module(f"{pacote.__name__}.{m.name}")
