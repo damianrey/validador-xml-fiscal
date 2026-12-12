@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from datetime import datetime
 from html import escape
 from pathlib import Path
 
@@ -10,14 +11,16 @@ from PySide6.QtCore import QCoreApplication, QModelIndex, Qt, QThread
 from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
                                QLabel, QListView, QMainWindow, QProgressBar, QPushButton,
-                               QSplitter, QTableView, QTextBrowser, QToolBar, QVBoxLayout,
+                               QMessageBox, QSplitter, QTableView, QTextBrowser, QToolBar, QVBoxLayout,
                                QWidget)
 
 from ..config import Config
 from ..core.achado import Achado, Camada, ResultadoArquivo, Severidade
 from ..lote import listar_xmls
-from ..relatorio import trecho_xml
+from ..relatorio import gerar_html, trecho_xml
+from ..versao import VERSAO_APP
 from ..validador import Ambiente, indicador_base
+from .exportar import exportar_html, exportar_pdf
 from .modelos import FiltroAchados, ModeloAchados, ModeloArquivos
 from .trabalhador import LoteThread
 
@@ -34,6 +37,8 @@ class JanelaPrincipal(QMainWindow):
         self._thread: LoteThread | None = None
         self._gen = 0
         self._lote_ativo = False
+        self.avisar: Callable[[str], None] = lambda msg: QMessageBox.warning(
+            self, "Validador XML Fiscal", msg)
         self.setWindowTitle("Validador XML Fiscal")
         self.resize(1200, 760)
         self.setAcceptDrops(True)
@@ -318,7 +323,33 @@ class JanelaPrincipal(QMainWindow):
         QApplication.clipboard().setText(texto)
 
     def exportar_relatorio(self, destino: Path | None = None) -> Path | None:
-        return None  # Task 7
+        resultados = self.modelo_arquivos.todos()
+        if not resultados:
+            return None
+        if destino is None:
+            nome, filtro = QFileDialog.getSaveFileName(
+                self, "Exportar relatório", self.config.ultima_pasta,
+                "HTML (*.html);;PDF (*.pdf)")
+            if not nome:
+                return None
+            destino = Path(nome)
+            if destino.suffix.lower() not in (".html", ".pdf"):
+                destino = destino.with_suffix(".pdf" if "PDF" in filtro else ".html")
+        conteudos: dict[Path, bytes] = {}
+        for r in resultados:
+            try:
+                conteudos[r.caminho] = r.caminho.read_bytes()
+            except OSError:
+                pass  # sem trecho: o relatório marca "trecho indisponível"
+        html = gerar_html(resultados, conteudos, self.amb.registro.pacotes, VERSAO_APP,
+                          datetime.now())
+        try:
+            (exportar_pdf if destino.suffix.lower() == ".pdf" else exportar_html)(html, destino)
+        except OSError as e:
+            self.avisar(f"Não foi possível gravar o relatório em {destino}: {e}")
+            return None
+        self.statusBar().showMessage(f"Relatório gravado em {destino}", 8000)
+        return destino
 
     # ---------- fechar ----------
     def closeEvent(self, ev) -> None:
