@@ -149,3 +149,24 @@ def test_valores_hostis_preservados_no_modelo():
     b = _bloco(montar_espelho(xml), "Itens")
     cel = b.tabela[0][b.colunas.index("Descrição")]
     assert cel.bruto == "<script>alert(1)</script>" == cel.exibido
+
+
+def test_html_espelho_links_e_escape():
+    import re
+    from validador.espelho import html_espelho
+    xml = _completa().replace(b"Produto 1", b"&lt;script&gt;x&lt;/script&gt;")
+    h, chaves = html_espelho(montar_espelho(xml))
+    assert "<script" not in h
+    idx = [int(i) for i, t in re.findall(r'<a href="k:(\d+)"[^>]*>(.*?)</a>', h) if t == "20,00"]
+    assert any(chaves[i].endswith("/ICMSTot/vNF") for i in idx)
+
+
+def test_nota_grande_rapida():
+    import time
+    from validador.espelho import html_espelho, xml_formatado
+    itens = tuple((Decimal("1"), Decimal("1.00"), Decimal("1.00"), "5102") for _ in range(990))
+    xml = montar_nfe(itens=itens, v_prod=Decimal("990.00"), v_nf=Decimal("990.00"))
+    t0 = time.perf_counter()
+    html_espelho(montar_espelho(xml))
+    xml_formatado(xml)
+    assert time.perf_counter() - t0 < 1.0

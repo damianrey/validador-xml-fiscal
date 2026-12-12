@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from html import escape
 
 from lxml import etree
 
@@ -248,3 +249,101 @@ def montar_espelho(conteudo: bytes) -> Espelho | None:
     except ValueError:
         modelo = 0
     return Espelho(modelo, blocos)
+
+
+# ---------- HTML (sem Qt) ----------
+_LINK = '<a href="k:{i}" style="color:#000;text-decoration:none">{t}</a>'
+
+
+class _Indices:
+    def __init__(self) -> None:
+        self.chaves: list[str] = []
+        self._pos: dict[str, int] = {}
+
+    def de(self, chave: str) -> int:
+        if chave not in self._pos:
+            self._pos[chave] = len(self.chaves)
+            self.chaves.append(chave)
+        return self._pos[chave]
+
+    def link(self, chave: str, texto: str) -> str:
+        if not chave:
+            return texto
+        return _LINK.format(i=self.de(chave), t=texto)
+
+
+def html_espelho(esp: Espelho) -> tuple[str, list[str]]:
+    ix = _Indices()
+    out = ['<html><body style="font-family:Segoe UI,Arial;font-size:9pt">']
+    for b in esp.blocos:
+        out.append(f'<p style="margin:8px 0 2px 0"><b>{escape(b.titulo)}</b></p>')
+        if b.tabela is not None:
+            out.append('<table border="1" cellspacing="0" cellpadding="3" '
+                       'style="border-color:#bbb;border-collapse:collapse"><tr>')
+            out += [f'<th bgcolor="#eeeeee">{escape(c)}</th>' for c in b.colunas]
+            out.append("</tr>")
+            for linha in b.tabela:
+                out.append("<tr>" + "".join(
+                    f"<td>{ix.link(c.chave, escape(c.exibido))}</td>" for c in linha) + "</tr>")
+            out.append("</table>")
+        else:
+            out.append('<table cellspacing="0" cellpadding="2">')
+            for c in b.campos:
+                out.append(f'<tr><td style="color:#555">{escape(c.rotulo)}</td>'
+                           f"<td>{ix.link(c.chave, escape(c.exibido))}</td></tr>")
+            out.append("</table>")
+    out.append("</body></html>")
+    return "".join(out), ix.chaves
+
+
+def _abre(el, nsmap_pai) -> str:
+    nome = etree.QName(el).localname
+    attrs = []
+    for p, uri in el.nsmap.items():
+        if nsmap_pai.get(p) != uri:
+            attrs.append(f' xmlns{":" + p if p else ""}="{escape(uri)}"')
+    for k, v in el.attrib.items():
+        attrs.append(f' {escape(etree.QName(k).localname)}="{escape(v)}"')
+    return f"&lt;{escape(nome)}{''.join(attrs)}&gt;"
+
+
+def xml_formatado(conteudo: bytes) -> tuple[str, list[str]]:
+    arvore, _ = ler_xml(conteudo)
+    if arvore is None:
+        return "", []
+    raiz = arvore.getroot()
+    chaves = chaves_elementos(raiz)
+    ix = _Indices()
+    out: list[str] = []
+    cinza = '<span style="color:#888">{}</span>'
+
+    def especial(no, nivel: int) -> None:
+        texto = escape(etree.tostring(no, encoding="unicode", with_tail=False))
+        out.append("  " * nivel + cinza.format(texto) + "\n")
+
+    def visitar(el, nivel: int, nsmap_pai: dict) -> None:
+        if not isinstance(el.tag, str):
+            especial(el, nivel)
+            return
+        nome = escape(etree.QName(el).localname)
+        abre = _abre(el, nsmap_pai)
+        filhos = list(el)
+        pad = "  " * nivel
+        if not filhos:
+            texto = escape(el.text or "")
+            out.append(pad + ix.link(chaves[el], f"{abre}{texto}&lt;/{nome}&gt;") + "\n")
+            return
+        out.append(pad + ix.link(chaves[el], abre))
+        if el.text and el.text.strip():
+            out.append(escape(el.text))
+        out.append("\n")
+        for f in filhos:
+            visitar(f, nivel + 1, el.nsmap)
+        out.append(pad + ix.link(chaves[el], f"&lt;/{nome}&gt;") + "\n")
+
+    for antes in reversed(list(raiz.itersiblings(preceding=True))):
+        especial(antes, 0)
+    visitar(raiz, 0, {})
+    corpo = "".join(out)
+    return ('<html><body><pre style="font-family:Consolas,monospace;font-size:9pt">'
+            f"{corpo}</pre></body></html>"), ix.chaves
