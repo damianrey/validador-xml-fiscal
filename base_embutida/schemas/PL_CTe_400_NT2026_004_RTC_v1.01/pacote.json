@@ -1,0 +1,14 @@
+{
+  "pl_id": "PL_CTe_400_NT2026_004_RTC_v1.01",
+  "documento": "cte",
+  "layout": "4.00",
+  "vigencia_inicio": "2026-11-11",
+  "vigencia_fim": null,
+  "confirmada": false,
+  "xsd_raiz": {
+    "CTe": "cte_v4.00.xsd",
+    "cteProc": "procCTe_v4.00.xsd"
+  },
+  "origem": "embutida",
+  "divergente": false
+}

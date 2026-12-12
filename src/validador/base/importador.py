@@ -70,7 +70,12 @@ def importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCatal
         raise ErroImportacao(f"Arquivo zip inválido: {zip_path.name}") from e
     with zf:
         xsds = _validar_membros(zf)
-        nomes = {PurePosixPath(i.filename.replace("\\", "/")).name: i for i in xsds}
+        nomes: dict[str, zipfile.ZipInfo] = {}
+        for i in xsds:
+            nome = PurePosixPath(i.filename.replace("\\", "/")).name
+            if nome in nomes and zf.read(nomes[nome]) != zf.read(i):
+                raise ErroImportacao(f"Arquivo duplicado no pacote com conteúdo diferente: {nome}")
+            nomes[nome] = i
         raiz = next((m for n in nomes if (m := _RE_RAIZ.match(n))), None)
         if raiz is None:
             raise ErroImportacao("Zip não parece ser um pacote de schemas NF-e/CT-e")
@@ -80,7 +85,8 @@ def importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCatal
 
         entrada = next((e for e in catalogo if e.pl_id == pl_id), None)
         if entrada is not None:
-            ini, fim, confirmada = entrada.vigencia_inicio, entrada.vigencia_fim, True
+            ini, fim, confirmada = (entrada.vigencia_inicio, entrada.vigencia_fim,
+                                    entrada.confirmada)
         else:
             ini = perguntar_vigencia(pl_id)
             if ini is None:

@@ -1,0 +1,51 @@
+"""Integração contra os XSDs oficiais embutidos (PLs baixados dos portais NF-e/CT-e)."""
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from tests.fabrica import montar_nfe
+from validador import validador as v
+from validador.base.paths import pasta_embutida
+from validador.base.registro import RegistroBase
+from validador.base.tabelas import Tabelas
+from validador.core.achado import Camada, Severidade
+
+SCHEMAS = pasta_embutida() / "schemas"
+pytestmark = pytest.mark.skipif(not any(SCHEMAS.glob("*/nfe_v4.00.xsd")),
+                                reason="PL oficial de NF-e não embutido")
+DH = "2026-12-10T10:00:00-03:00"
+
+
+@pytest.fixture(scope="module")
+def amb():
+    return v.Ambiente(RegistroBase([SCHEMAS]), Tabelas(pasta_embutida() / "tabelas"))
+
+
+def test_nfe_minima_roda_sem_excecao_e_com_mensagens_legiveis(amb):
+    r = v.validar_bytes(montar_nfe(dh_emi=DH), Path("a.xml"), amb)
+    xsd = [a for a in r.achados if a.camada == Camada.XSD]
+    assert r.pacote_id == "PL_010i_v1.02"
+    assert xsd, "a NF-e mínima da fábrica não é válida no schema oficial; esperado ao menos um erro"
+    assert all(a.mensagem and a.linha and a.codigo_rejeicao == "225" for a in xsd)
+    assert not any("Erro interno" in a.mensagem for a in r.achados)
+    assert any("vigência não confirmada" in a.mensagem for a in r.achados)
+
+
+def test_nnf_zero_gera_erro_xsd_traduzido(amb):
+    r = v.validar_bytes(montar_nfe(nnf="0", dh_emi=DH), Path("a.xml"), amb)
+    a = [a for a in r.achados if a.camada == Camada.XSD and (a.xpath or "").endswith("ide/nNF")]
+    assert a and a[0].severidade == Severidade.ERRO
+    assert "não atende ao formato" in a[0].mensagem
+
+
+def test_schema_de_nfe_proc_e_envi_disponiveis(amb):
+    for kw in ({"proc": True}, {"envi": True}):
+        r = v.validar_bytes(montar_nfe(dh_emi=DH, **kw), Path("a.xml"), amb)
+        assert not any("não disponível no pacote" in a.mensagem for a in r.achados), kw
+
+
+def test_pacote_de_cte_compilado_e_selecionavel(amb):
+    pac, ach = amb.registro.selecionar("cte", "4.00", date(2026, 12, 10))
+    assert pac is not None and set(pac.xsd_raiz) == {"CTe", "cteProc"}
+    assert (pac.diretorio / pac.xsd_raiz["CTe"]).exists()

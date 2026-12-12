@@ -141,3 +141,33 @@ def test_importar_pendentes_pula_ja_importado(tmp_path):
     assert por_nome["PL_T.zip"].pl_id == "PL_T" and isinstance(por_nome["PL_RUIM.zip"], ErroImportacao)
     r2 = importar_pendentes(pacotes, dest, [_entrada()], lambda p: date(2026, 1, 1))
     assert [c.name for c, _ in r2] == ["PL_RUIM.zip"]
+
+
+def test_nomes_duplicados_com_conteudo_diferente_recusados(tmp_path):
+    base = (MINI / "nfe_v4.00.xsd").read_bytes()
+    z = _zip(tmp_path, "PL_T.zip", {"A/nfe_v4.00.xsd": base, "B/tiposBasico_v4.00.xsd": b"<a/>",
+                                    "A/tiposBasico_v4.00.xsd": b"<b/>"})
+    dest = tmp_path / "base"
+    dest.mkdir()
+    with pytest.raises(ErroImportacao, match="Arquivo duplicado no pacote"):
+        importar_zip(z, dest, [_entrada()], _nunca)
+    assert list(dest.iterdir()) == []
+
+
+def test_nomes_duplicados_identicos_aceitos(tmp_path):
+    tipos = (MINI / "tiposBasico_v4.00.xsd").read_bytes()
+    z = _zip(tmp_path, "PL_T.zip", {"A/nfe_v4.00.xsd": (MINI / "nfe_v4.00.xsd").read_bytes(),
+                                    "A/tiposBasico_v4.00.xsd": tipos, "B/tiposBasico_v4.00.xsd": tipos})
+    dest = tmp_path / "base"
+    dest.mkdir()
+    assert importar_zip(z, dest, [_entrada()], _nunca).pl_id == "PL_T"
+
+
+def test_entrada_de_catalogo_nao_confirmada_propaga(tmp_path):
+    z = _zip(tmp_path, "PL_T.zip")
+    dest = tmp_path / "base"
+    dest.mkdir()
+    e = EntradaCatalogo("PL_T", "nfe", "4.00", "NT", date(2026, 1, 1), None,
+                        {"NFe": "nfe_v4.00.xsd"}, {}, confirmada=False)
+    p = importar_zip(z, dest, [e], _nunca)
+    assert p.confirmada is False and p.vigencia_inicio == date(2026, 1, 1)

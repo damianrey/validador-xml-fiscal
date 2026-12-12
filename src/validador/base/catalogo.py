@@ -17,6 +17,7 @@ class EntradaCatalogo:
     vigencia_fim: date | None
     xsd_raiz: dict[str, str] = field(default_factory=dict)
     hashes: dict[str, str] = field(default_factory=dict)
+    confirmada: bool = True
 
 
 def _data(v: str | None) -> date | None:
@@ -32,6 +33,7 @@ def carregar_catalogo(caminho: Path) -> list[EntradaCatalogo]:
             pl_id=e["pl_id"], documento=e["documento"], layout=e["layout"], nt=e.get("nt", ""),
             vigencia_inicio=_data(e["vigencia_inicio"]), vigencia_fim=_data(e.get("vigencia_fim")),
             xsd_raiz=e.get("xsd_raiz", {}), hashes=e.get("hashes", {}),
+            confirmada=e.get("vigencia_confirmada", True),
         )
         for e in dados.get("pls", [])
     ]

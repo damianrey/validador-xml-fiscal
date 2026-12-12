@@ -1,0 +1,15 @@
+{
+  "pl_id": "PL_010i_v1.02",
+  "documento": "nfe",
+  "layout": "4.00",
+  "vigencia_inicio": "2026-12-07",
+  "vigencia_fim": null,
+  "confirmada": false,
+  "xsd_raiz": {
+    "NFe": "nfe_v4.00.xsd",
+    "nfeProc": "procNFe_v4.00.xsd",
+    "enviNFe": "enviNFe_v4.00.xsd"
+  },
+  "origem": "embutida",
+  "divergente": false
+}
