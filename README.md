@@ -9,7 +9,7 @@ Casos de uso:
 
 Tudo roda **offline**: o app nunca acessa a internet. Os schemas novos entram pelo zip oficial do portal, baixado e colocado numa pasta.
 
-> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo, interface gráfica, relatório HTML/PDF e executável portátil (planos 1–3) prontos. Ainda **não** existem: as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE). Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e os planos em `docs/superpowers/plans/`.
+> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo, interface gráfica com espelho da NF-e/NFC-e ligado ao XML, relatório HTML/PDF e executável portátil prontos. Ainda **não** existem: as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE) e o espelho de CT-e. Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e os planos em `docs/superpowers/plans/`.
 
 ## O que valida hoje
 
@@ -79,6 +79,7 @@ Código de saída: `0` sem erros, `1` com algum erro, `2` erro de uso. Cada acha
 - **Abrir** arquivo(s) ou pasta (inclui subpastas, configurável) ou **arrastar e soltar** XMLs/pastas na janela. A validação roda em segundo plano, com barra de progresso e botão **Cancelar**; abrir outra pasta cancela o lote anterior.
 - Lista de arquivos à esquerda (✖ erro, ⚠ aviso, ✔ ok); à direita o resumo (tipo, chave, emitente, pacote de schemas, "provável retorno SEFAZ"), a tabela de achados com **filtros** por severidade e camada, e o detalhe com o **trecho do XML** e a linha destacada.
 - Ao abrir, a janela avisa de uma vez o que deu errado na inicialização (preferências ilegíveis, zips que não importaram) e, vazia, explica o que fazer e mostra a situação da base. Arquivos soltos que não são XML nem zip são ignorados com aviso, sem apagar os resultados na tela. Os controles têm nome acessível e ordem de Tab; os estados usam ícones desenhados (não dependem da fonte).
+- **Espelho e XML** (aba ao lado de Achados): mostra a NF-e/NFC-e em formato de espelho e o XML formatado lado a lado. Passar o mouse num valor do espelho mostra a tag de origem e a destaca no XML; passar o mouse numa tag destaca o valor no espelho; um achado selecionado aparece destacado nos dois lados (ou o grupo pai, se o campo estiver ausente). Tudo é montado em memória, nada é gravado em disco. CT-e ainda não tem espelho.
 - **Exportar relatório** em HTML ou PDF (todos os arquivos do lote).
 - **Gerenciar base**: lista os pacotes de schemas, permite desativar um pacote e abrir a pasta `pacotes\`. Arrastar o zip oficial de uma PL para a janela copia para `pacotes\` e importa (pergunta a vigência se o catálogo não a conhece). **Recarregar base** importa zips colocados manualmente.
 
