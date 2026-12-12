@@ -78,3 +78,17 @@ def test_tudo_ok_sem_achados_e_todos_aviso_sem_codigo():
     ach = achados_certificado(pki.folha, _info(cnpj="99888777000155"), CadeiaICP.vazia())
     assert ach and all(a.severidade == Severidade.AVISO and a.codigo_rejeicao is None
                        and a.camada == Camada.ASSINATURA for a in ach)
+
+
+def test_certificado_com_extensao_duplicada_nao_levanta():
+    from cryptography import x509
+
+    class Falso:
+        subject = gerar_pki("11222333000181", com_cnpj=False,
+                            nome="EMPRESA:11222333000181").folha.subject
+
+        @property
+        def extensions(self):
+            raise x509.DuplicateExtension("duplicada", x509.oid.ExtensionOID.SUBJECT_ALTERNATIVE_NAME)
+    # extensões ilegíveis: não levanta e cai no CNPJ do CN
+    assert cnpj_do_certificado(Falso()) == "11222333000181"

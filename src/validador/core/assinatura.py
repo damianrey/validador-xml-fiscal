@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from lxml import etree
 
 from .achado import Achado, Camada, Severidade
-from .deteccao import InfoDocumento
+from .deteccao import InfoDocumento, TipoDocumento
 
 DSIG = "http://www.w3.org/2000/09/xmldsig#"
 FONTE = "MOC 7.0 – assinatura digital (código a confirmar no MOC)"
@@ -126,7 +126,10 @@ def verificar_signature(sig: etree._Element, alvo: etree._Element, id_esperado: 
             cert = x509.load_der_x509_certificate(_b64(cert_el.text, "X509Certificate"))
         except ValueError as e:
             raise _Estrutura("X509Certificate ilegível") from e
-        chave = cert.public_key()
+        try:
+            chave = cert.public_key()
+        except (ValueError, UnsupportedAlgorithm) as e:
+            raise _Estrutura("tipo de chave do certificado não suportado") from e
         if not isinstance(chave, rsa.RSAPublicKey):
             raise _Estrutura("certificado sem chave RSA")
     except _Estrutura as e:
@@ -173,4 +176,21 @@ def verificar_assinatura(info: InfoDocumento) -> tuple[ResultadoAssinatura, list
         return erro298("Assinatura dentro do elemento assinado (posição inválida)", internas[0])
     if len(diretas) != 1:
         return erro298(f"Documento com {len(diretas)} assinaturas (esperada 1)", diretas[-1])
-    return verificar_signature(diretas[0], info.elemento_inf, info.elemento_inf.get("Id") or "")
+    res, achados = verificar_signature(diretas[0], info.elemento_inf,
+                                       info.elemento_inf.get("Id") or "")
+    if not res.integra and info.tipo in (TipoDocumento.NFE_PROC, TipoDocumento.CTE_PROC):
+        # A nota foi assinada isolada e depois embrulhada: namespaces extras declarados no
+        # envelope (ex.: xmlns:xsi) entram no C14N inclusivo e quebram a conferência, mas o
+        # conteúdo está intacto. Reconfere com a NFe/CTe como documento solto.
+        solto = etree.fromstring(etree.tostring(info.elemento_doc))
+        etree.cleanup_namespaces(solto)  # descarta declarações herdadas e não usadas
+        sig2 = solto.find(f"{{{DSIG}}}Signature")
+        inf2 = solto.find(info.elemento_inf.tag)
+        if sig2 is not None and inf2 is not None:
+            res2, _ = verificar_signature(sig2, inf2, info.elemento_inf.get("Id") or "")
+            if res2.integra:
+                return res2, [_achado(
+                    Severidade.AVISO,
+                    "Assinatura confere com a nota isolada, mas há namespaces extras no "
+                    "envelope (nfeProc/cteProc); conteúdo íntegro", None, diretas[0])]
+    return res, achados

@@ -26,7 +26,7 @@ def cnpj_do_certificado(cert: x509.Certificate) -> str | None:
                 m = _CNPJ.search(nome.value)
                 if m:
                     return m.group().decode()
-    except (x509.ExtensionNotFound, ValueError):
+    except (x509.ExtensionNotFound, x509.DuplicateExtension, ValueError):
         pass
     cn = _cn(cert)
     m = re.search(r":([0-9A-Z]{14})$", cn)

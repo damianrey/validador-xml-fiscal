@@ -176,3 +176,38 @@ def test_achados_de_assinatura_tem_fonte_e_nenhum_outro_codigo():
     _, ach = verificar_assinatura(_info(xml))
     assert all(a.fonte.startswith("MOC 7.0 – assinatura digital") for a in ach)
     assert {a.codigo_rejeicao for a in ach} <= {"297", "298", None}
+
+
+XSI = b' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
+
+
+def _proc_com_ns_extra(xml: bytes) -> bytes:
+    return xml.replace(b"<nfeProc ", b"<nfeProc" + XSI + b" ", 1)
+
+
+def test_nfeproc_com_namespaces_extras_no_envelope_vira_aviso_nao_297():
+    xml = _proc_com_ns_extra(montar_nfe(proc=True, assinar=PKI))
+    assert XSI in xml
+    res, ach = verificar_assinatura(_info(xml))
+    assert res.integra and _codigos(ach) == []
+    assert [a.severidade for a in ach] == [Severidade.AVISO]
+    assert ach[0].codigo_rejeicao is None and "namespaces extras" in ach[0].mensagem
+
+
+def test_nfeproc_com_ns_extra_e_conteudo_alterado_continua_297():
+    xml = _proc_com_ns_extra(montar_nfe(proc=True, assinar=PKI)).replace(
+        b"<xProd>Produto 1", b"<xProd>Produto X")
+    res, ach = verificar_assinatura(_info(xml))
+    assert not res.integra and "297" in _codigos(ach)
+
+
+def test_chave_publica_de_tipo_desconhecido_gera_298_sem_excecao(monkeypatch):
+    from cryptography.exceptions import UnsupportedAlgorithm
+
+    class Falso:
+        def public_key(self):
+            raise UnsupportedAlgorithm("Unknown key type")
+    monkeypatch.setattr("validador.core.assinatura.x509.load_der_x509_certificate",
+                        lambda _b: Falso())
+    res, ach = verificar_assinatura(_info(montar_nfe(assinar=PKI)))
+    assert not res.integra and _codigos(ach) == ["298"]
