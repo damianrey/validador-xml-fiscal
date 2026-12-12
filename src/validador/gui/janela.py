@@ -1,14 +1,16 @@
 """Janela principal (spec 9): lista de arquivos, achados, detalhe e trecho do XML."""
 from __future__ import annotations
 
+import shutil
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QModelIndex, Qt, QThread
-from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices, QAction, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
                                QLabel, QListView, QMainWindow, QProgressBar, QPushButton,
                                QMessageBox, QSplitter, QTableView, QTextBrowser, QToolBar, QVBoxLayout,
@@ -20,6 +22,8 @@ from ..lote import listar_xmls
 from ..relatorio import gerar_html, trecho_xml
 from ..versao import VERSAO_APP
 from ..validador import Ambiente, indicador_base
+from ..base.importador import ErroImportacao
+from .dialogos import DialogoSobre, GerenciarBase, perguntar_vigencia
 from .exportar import exportar_html, exportar_pdf
 from .modelos import FiltroAchados, ModeloAchados, ModeloArquivos
 from .trabalhador import LoteThread
@@ -39,6 +43,8 @@ class JanelaPrincipal(QMainWindow):
         self._lote_ativo = False
         self.avisar: Callable[[str], None] = lambda msg: QMessageBox.warning(
             self, "Validador XML Fiscal", msg)
+        self.perguntar_vigencia: Callable[[str], date | None] = (
+            lambda nome: perguntar_vigencia(self, nome))
         self.setWindowTitle("Validador XML Fiscal")
         self.resize(1200, 760)
         self.setAcceptDrops(True)
@@ -60,6 +66,14 @@ class JanelaPrincipal(QMainWindow):
         self.acao_arquivo.triggered.connect(self._escolher_arquivos)
         self.acao_pasta.triggered.connect(self._escolher_pasta)
         self.acao_exportar.triggered.connect(lambda: self.exportar_relatorio())
+        self.acao_base = QAction("Gerenciar base", self)
+        self.acao_recarregar = QAction("Recarregar base", self)
+        self.acao_sobre = QAction("Sobre", self)
+        for a in (self.acao_base, self.acao_recarregar, self.acao_sobre):
+            barra.addAction(a)
+        self.acao_base.triggered.connect(self.gerenciar_base)
+        self.acao_recarregar.triggered.connect(self.recarregar_base)
+        self.acao_sobre.triggered.connect(lambda: DialogoSobre(self.amb, self).exec())
         self.rotulo_base = QLabel()
         barra.addSeparator()
         barra.addWidget(self.rotulo_base)
@@ -174,7 +188,48 @@ class JanelaPrincipal(QMainWindow):
             self.abrir_caminhos(caminhos)
             ev.acceptProposedAction()
 
+    def gerenciar_base(self) -> None:
+        GerenciarBase(self.amb, lambda p: QDesktopServices.openUrl(QUrl.fromLocalFile(str(p))),
+                      self).exec()
+        self.atualizar_rotulo_base()
+
+    def recarregar_base(self) -> None:
+        self._avisar_erros(self.amb.recarregar_base(self.perguntar_vigencia), set())
+        self.atualizar_rotulo_base()
+
+    def _avisar_erros(self, resultados, copias: set[Path]) -> None:
+        for caminho, r in resultados:
+            if isinstance(r, ErroImportacao):
+                self.avisar(f"Não foi possível importar {caminho.name}: {r}")
+                if caminho in copias:
+                    caminho.unlink(missing_ok=True)
+
+    def _importar_zips(self, zips: list[Path]) -> None:
+        if self.amb.dados is None:
+            self.avisar("Pasta de dados indisponível: não é possível importar pacotes.")
+            return
+        pacotes = self.amb.dados / "pacotes"
+        for z in zips:
+            destino = pacotes / z.name
+            if destino.exists():
+                self.avisar(f"Pacote {z.name} já existe em {pacotes}; "
+                            "renomeie ou remova o antigo.")
+                continue
+            try:
+                shutil.copy2(z, destino)
+            except OSError as e:
+                self.avisar(f"Não foi possível copiar {z.name} para {pacotes}: {e}")
+                continue
+            self._avisar_erros(self.amb.recarregar_base(self.perguntar_vigencia), {destino})
+        self.atualizar_rotulo_base()
+
     def abrir_caminhos(self, caminhos: list[Path]) -> None:
+        zips = [c for c in caminhos if c.is_file() and c.suffix.lower() == ".zip"]
+        if zips:
+            self._importar_zips(zips)
+            caminhos = [c for c in caminhos if c not in zips]
+            if not caminhos:
+                return
         self._parar_lote()
         arquivos = listar_xmls(list(caminhos), self.config.recursivo)
         self.modelo_arquivos.limpar()

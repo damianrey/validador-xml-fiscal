@@ -34,6 +34,7 @@ class Ambiente:
     cadeia: CadeiaICP = field(default_factory=CadeiaICP.vazia)
     dados: Path | None = None
     catalogo: list[EntradaCatalogo] = field(default_factory=list)
+    portatil: bool = False
 
     def __post_init__(self) -> None:
         carregar_regras()  # idempotente: garante que as regras estão registradas
@@ -41,7 +42,7 @@ class Ambiente:
     @classmethod
     def padrao(cls, importar: bool = True,
                perguntar_vigencia: Callable[[str], date | None] = lambda _: None) -> "Ambiente":
-        dados, _ = pasta_dados()
+        dados, portatil = pasta_dados()
         emb = pasta_embutida()
         catalogo = carregar_catalogo(emb / "catalogo_pl.json")
         importados = (importar_pendentes(dados / "pacotes", dados / "base", catalogo,
@@ -50,7 +51,7 @@ class Ambiente:
         return cls(RegistroBase([emb / "schemas", dados / "base"]),
                    Tabelas(emb / "tabelas"), erros,
                    CadeiaICP.carregar(emb / "certificados" / "icp-brasil"),
-                   dados=dados, catalogo=catalogo)
+                   dados=dados, catalogo=catalogo, portatil=portatil)
 
     def recarregar_base(self, perguntar_vigencia: Callable[[str], date | None]
                         ) -> list[tuple[Path, PacoteSchemas | ErroImportacao]]:
