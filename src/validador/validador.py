@@ -1,7 +1,7 @@
 """Orquestrador do pipeline de validação (spec 7.1)."""
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -36,11 +36,13 @@ class Ambiente:
         carregar_regras()  # idempotente: garante que as regras estão registradas
 
     @classmethod
-    def padrao(cls) -> "Ambiente":
+    def padrao(cls, importar: bool = True,
+               perguntar_vigencia: Callable[[str], date | None] = lambda _: None) -> "Ambiente":
         dados, _ = pasta_dados()
         emb = pasta_embutida()
         catalogo = carregar_catalogo(emb / "catalogo_pl.json")
-        importados = importar_pendentes(dados / "pacotes", dados / "base", catalogo, lambda _: None)
+        importados = (importar_pendentes(dados / "pacotes", dados / "base", catalogo,
+                                         perguntar_vigencia) if importar else [])
         erros = [(p, r) for p, r in importados if isinstance(r, ErroImportacao)]
         return cls(RegistroBase([emb / "schemas", dados / "base"]),
                    Tabelas(emb / "tabelas"), erros,
