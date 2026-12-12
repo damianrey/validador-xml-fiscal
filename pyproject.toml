@@ -14,6 +14,9 @@ dev = ["pytest>=8", "signxml>=5", "pytest-qt>=4.4", "pyinstaller>=6"]
 [project.scripts]
 validador = "validador.cli:main"
 
+[project.gui-scripts]
+validador-gui = "validador.gui.app:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

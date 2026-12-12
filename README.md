@@ -9,7 +9,7 @@ Casos de uso:
 
 Tudo roda **offline**: o app nunca acessa a internet. Os schemas novos entram pelo zip oficial do portal, baixado e colocado numa pasta.
 
-> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo (planos 1 e 2) prontos. Ainda **não** existem: as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE), interface gráfica, relatório HTML/PDF e executável portátil. Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e o [plano 1](docs/superpowers/plans/2026-12-12-plano-1-nucleo-cli.md).
+> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo, interface gráfica, relatório HTML/PDF e executável portátil (planos 1–3) prontos. Ainda **não** existem: as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE). Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e os planos em `docs/superpowers/plans/`.
 
 ## O que valida hoje
 
@@ -71,6 +71,19 @@ python -m venv .venv
 ```
 
 Código de saída: `0` sem erros, `1` com algum erro, `2` erro de uso. Cada achado informa severidade (`ERRO`/`AVISO`/`INFO`), camada, código de rejeição (se houver), mensagem, caminho no XML, linha e fonte. O relatório mostra também o pacote de schemas e a versão das regras usados.
+
+## Interface gráfica
+
+`validador-gui` (ou o executável portátil) abre a janela principal:
+
+- **Abrir** arquivo(s) ou pasta (inclui subpastas, configurável) ou **arrastar e soltar** XMLs/pastas na janela. A validação roda em segundo plano, com barra de progresso e botão **Cancelar**; abrir outra pasta cancela o lote anterior.
+- Lista de arquivos à esquerda (✖ erro, ⚠ aviso, ✔ ok); à direita o resumo (tipo, chave, emitente, pacote de schemas, "provável retorno SEFAZ"), a tabela de achados com **filtros** por severidade e camada, e o detalhe com o **trecho do XML** e a linha destacada.
+- **Exportar relatório** em HTML ou PDF (todos os arquivos do lote).
+- **Gerenciar base**: lista os pacotes de schemas, permite desativar um pacote e abrir a pasta `pacotes\`. Arrastar o zip oficial de uma PL para a janela copia para `pacotes\` e importa (pergunta a vigência se o catálogo não a conhece). **Recarregar base** importa zips colocados manualmente.
+
+## Distribuição portátil
+
+Gere com `powershell -File tools\build_exe.ps1` (PyInstaller onedir; produz `dist\ValidadorXMLFiscal-<versão>.zip`). Para usar: extraia o ZIP em qualquer pasta e execute `ValidadorXMLFiscal.exe`. Ao lado do executável ficam `pacotes\` (zips oficiais), `base\` (pacotes importados), `logs\` e `config.ini`. Se a pasta não for gravável, os dados vão para `%LOCALAPPDATA%\ValidadorXMLFiscal` (a janela avisa). Para atualizar o aplicativo preservando os dados, extraia a nova versão por cima, mantendo `pacotes\`, `base\` e `config.ini`. `ValidadorXMLFiscal.exe --selftest` valida uma nota sintética e confere a base embutida (código 0 = ok).
 
 ## Base de schemas
 
