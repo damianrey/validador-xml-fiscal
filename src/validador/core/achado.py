@@ -61,6 +61,7 @@ class ResultadoArquivo:
     pacote_id: str | None = None
     versao_regras: str = ""
     provavel_rejeicao: Achado | None = None
+    sha256: str | None = None
 
     @property
     def tem_erro(self) -> bool:
@@ -86,5 +87,6 @@ class ResultadoArquivo:
             "provavel_rejeicao": (
                 self.provavel_rejeicao.para_dict() if self.provavel_rejeicao else None
             ),
+            "sha256": self.sha256,
             "achados": [a.para_dict() for a in self.achados],
         }

@@ -24,6 +24,27 @@ def xpath_legivel(el: etree._Element) -> str:
     return "/" + "/".join(reversed(partes))
 
 
+def chaves_elementos(raiz: etree._Element) -> dict[etree._Element, str]:
+    """Mesmo resultado de xpath_legivel para cada elemento, em uma passada."""
+    saida: dict[etree._Element, str] = {}
+    pilha = [(raiz, "/" + etree.QName(raiz).localname)]
+    while pilha:
+        el, caminho = pilha.pop()
+        saida[el] = caminho
+        filhos = [f for f in el if isinstance(f.tag, str)]
+        total: dict[str, int] = {}
+        for f in filhos:
+            total[f.tag] = total.get(f.tag, 0) + 1
+        visto: dict[str, int] = {}
+        for f in filhos:
+            nome = etree.QName(f).localname
+            if total[f.tag] > 1:
+                visto[f.tag] = visto.get(f.tag, 0) + 1
+                nome += f"[{visto[f.tag]}]"
+            pilha.append((f, f"{caminho}/{nome}"))
+    return saida
+
+
 class DocumentoFiscal:
     def __init__(self, info: InfoDocumento):
         self.info = info

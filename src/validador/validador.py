@@ -1,6 +1,7 @@
 """Orquestrador do pipeline de validação (spec 7.1)."""
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
@@ -107,7 +108,8 @@ def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
 
 
 def validar_bytes(conteudo: bytes, caminho: Path, amb: Ambiente) -> ResultadoArquivo:
-    res = ResultadoArquivo(caminho=caminho, versao_regras=VERSAO_REGRAS)
+    res = ResultadoArquivo(caminho=caminho, versao_regras=VERSAO_REGRAS,
+                           sha256=hashlib.sha256(conteudo).hexdigest())
     try:
         _pipeline(conteudo, res, amb)
     except Exception as e:  # noqa: BLE001 — nada pode derrubar o lote
