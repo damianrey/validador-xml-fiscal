@@ -149,3 +149,42 @@ def test_zip_cujo_pl_ja_esta_na_base_diz_isso(qtbot, tmp_path):
     j.abrir_caminhos([z])
     assert len(j.avisos) == 1 and "PL_NOVO" in j.avisos[0] and "já está na base" in j.avisos[0]
     assert not (tmp_path / "d" / "pacotes" / "PL_NOVO.zip").exists()
+
+
+def _ancestrais(w):
+    while w.parent() is not None:
+        w = w.parent()
+        yield w
+
+
+def test_controles_tem_nome_acessivel(qtbot, amb):
+    from PySide6.QtWidgets import (QCheckBox, QComboBox, QListView, QProgressBar, QPushButton,
+                                   QTableView, QTextBrowser)
+    j = _janela(qtbot, amb)
+    for tipo in (QPushButton, QCheckBox, QComboBox, QListView, QTableView, QTextBrowser,
+                 QProgressBar):
+        for w in j.findChildren(tipo):
+            interno = any(isinstance(a, QComboBox) for a in _ancestrais(w))
+            assert interno or w.accessibleName(), f"{tipo.__name__} sem accessibleName"
+
+
+def test_ordem_de_tab(qtbot, amb):
+    j = _janela(qtbot, amb)
+    j.show()
+    ordem, w = [], j.lista_arquivos
+    for _ in range(40):
+        ordem.append(w)
+        w = w.nextInFocusChain()
+    pos = {x: i for i, x in enumerate(ordem)}
+    assert pos[j.lista_arquivos] < pos[j.filtros_sev["ERRO"]] < pos[j.filtro_camada] \
+        < pos[j.tabela_achados] < pos[j.detalhe]
+
+
+def test_barra_de_progresso_some_ao_concluir(qtbot, amb, tmp_path):
+    from tests.fabrica import montar_nfe
+    (tmp_path / "a.xml").write_bytes(montar_nfe())
+    j = _janela(qtbot, amb)
+    j.show()
+    j.abrir_caminhos([tmp_path / "a.xml"])
+    j.aguardar_lote()
+    assert not j.barra_progresso.isVisible()

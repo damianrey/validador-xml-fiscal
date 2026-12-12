@@ -43,7 +43,7 @@ def test_abrir_arquivo_valida_e_mostra_resultado(qtbot, amb, tmp_path):
     j = _janela(qtbot, amb)
     _validar(j, _xml(tmp_path, v_prod=D("21.00")))
     m = j.lista_arquivos.model()
-    assert m.rowCount() == 1 and m.data(m.index(0)).startswith("✖ a.xml")
+    assert m.rowCount() == 1 and m.data(m.index(0)).startswith("a.xml")
     cab = j.cabecalho.text()
     assert "564" in cab and "PL_MINI" in cab and "1.0.0" in cab
     assert j.acao_exportar.isEnabled()

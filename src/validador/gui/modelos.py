@@ -5,6 +5,7 @@ from PySide6.QtCore import (QAbstractListModel, QAbstractTableModel, QModelIndex
                             QSortFilterProxyModel)
 
 from ..core.achado import Achado, ResultadoArquivo, Severidade
+from .icones import icone_estado, icone_severidade
 
 _ICONE = {Severidade.ERRO: "✖", Severidade.AVISO: "⚠", Severidade.INFO: "ℹ"}
 _CORES = {Severidade.ERRO: "#b00020", Severidade.AVISO: "#9a6700", Severidade.INFO: "#1f5fbf"}
@@ -31,7 +32,9 @@ class ModeloArquivos(QAbstractListModel):
         res = self._itens[index.row()]
         if role == Qt.DisplayRole:
             n = res.contagem[Severidade.ERRO] + res.contagem[Severidade.AVISO]
-            return f"{simbolo(res)} {res.caminho.name}" + (f"  {n}" if n else "")
+            return res.caminho.name + (f"  {n}" if n else "")
+        if role == Qt.DecorationRole:
+            return icone_estado(res)
         if role == Qt.ToolTipRole:
             return str(res.caminho)
         return None
@@ -75,8 +78,11 @@ class ModeloAchados(QAbstractTableModel):
             return None
         a = self._achados[index.row()]
         if role == Qt.DisplayRole:
-            return (_ICONE[a.severidade], str(a.camada), a.codigo_rejeicao or "",
-                    a.mensagem)[index.column()]
+            return ("", str(a.camada), a.codigo_rejeicao or "", a.mensagem)[index.column()]
+        if index.column() == 0 and role == Qt.DecorationRole:
+            return icone_severidade(a.severidade)
+        if index.column() == 0 and role == Qt.ToolTipRole:
+            return str(a.severidade)
         if role == Qt.ForegroundRole and index.column() == 0:
             from PySide6.QtGui import QColor
             return QColor(_CORES[a.severidade])

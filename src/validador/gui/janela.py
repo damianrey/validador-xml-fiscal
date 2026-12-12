@@ -8,7 +8,7 @@ from datetime import date, datetime
 from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QModelIndex, Qt, QThread
+from PySide6.QtCore import QSize, QCoreApplication, QModelIndex, Qt, QThread
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices, QAction, QKeySequence, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
@@ -148,6 +148,24 @@ class JanelaPrincipal(QMainWindow):
         self.statusBar().addPermanentWidget(self.btn_cancelar)
         self.barra_progresso.hide()
         self.btn_cancelar.hide()
+        self._acessibilidade()
+
+    def _acessibilidade(self) -> None:
+        self.lista_arquivos.setAccessibleName("Arquivos validados")
+        self.tabela_achados.setAccessibleName("Achados do arquivo selecionado")
+        self.detalhe.setAccessibleName("Detalhe do achado e trecho do XML")
+        self.barra_progresso.setAccessibleName("Progresso da validação")
+        self.btn_cancelar.setAccessibleName("Cancelar a validação em andamento")
+        self.chk_recursivo.setAccessibleName("Incluir subpastas ao abrir uma pasta")
+        self.filtro_camada.setAccessibleName("Filtrar achados por camada")
+        for s, cb in self.filtros_sev.items():
+            cb.setAccessibleName(f"Mostrar achados de severidade {s}")
+        for v in (self.lista_arquivos, self.tabela_achados):
+            v.setIconSize(QSize(16, 16))
+        ordem = [self.lista_arquivos, *self.filtros_sev.values(), self.filtro_camada,
+                 self.tabela_achados, self.detalhe]
+        for a, b in zip(ordem, ordem[1:]):
+            self.setTabOrder(a, b)
 
     def _carregar_filtros(self) -> None:
         for s, cb in self.filtros_sev.items():
