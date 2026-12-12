@@ -50,6 +50,7 @@ class JanelaPrincipal(QMainWindow):
         self._montar_ui()
         self._carregar_filtros()
         self.atualizar_rotulo_base()
+        self.cabecalho.setText(self.texto_estado_vazio())
 
     # ---------- construção ----------
     def _montar_ui(self) -> None:
@@ -94,7 +95,8 @@ class JanelaPrincipal(QMainWindow):
         self.lista_arquivos.setModel(self.modelo_arquivos)
         self.lista_arquivos.selectionModel().currentChanged.connect(self._arquivo_selecionado)
 
-        self.cabecalho = QLabel("Arraste arquivos ou pastas XML para cá.")
+        self.cabecalho = QLabel()
+        self.cabecalho.setTextFormat(Qt.PlainText)
         self.cabecalho.setWordWrap(True)
         self.cabecalho.setTextInteractionFlags(Qt.TextSelectableByMouse)
 
@@ -139,6 +141,7 @@ class JanelaPrincipal(QMainWindow):
 
         self.barra_progresso = QProgressBar()
         self.barra_progresso.setMaximumWidth(260)
+        self.barra_progresso.setFormat("%v de %m arquivos")
         self.btn_cancelar = QPushButton("Cancelar")
         self.btn_cancelar.clicked.connect(self.cancelar_lote)
         self.statusBar().addPermanentWidget(self.barra_progresso)
@@ -159,6 +162,23 @@ class JanelaPrincipal(QMainWindow):
                 self.filtro_camada.blockSignals(False)
         self._aplicar_filtros()
 
+    def texto_estado_vazio(self) -> str:
+        linhas = ["Use Abrir arquivo ou Abrir pasta, ou arraste XMLs e pastas para esta janela.",
+                  indicador_base(self.amb)]
+        pacotes = self.amb.registro.pacotes
+        if not pacotes:
+            linhas.append("Nenhum schema instalado: use Gerenciar base ou arraste o zip oficial "
+                          "da PL para esta janela.")
+        elif any(not p.confirmada for p in pacotes):
+            linhas.append("Há pacotes com vigência não confirmada (veja Gerenciar base).")
+        return "\n".join(linhas)
+
+    def _rotular_exportar(self) -> None:
+        n = self.modelo_arquivos.rowCount()
+        self.acao_exportar.setText(
+            "Exportar relatório" if n == 0
+            else f"Exportar relatório ({n} arquivo{'s' if n != 1 else ''})")
+
     def mostrar_avisos_iniciais(self) -> list[str]:
         msgs: list[str] = []
         if self.config.problema:
@@ -171,6 +191,8 @@ class JanelaPrincipal(QMainWindow):
 
     def atualizar_rotulo_base(self) -> None:
         self.rotulo_base.setText("  " + indicador_base(self.amb))
+        if self.modelo_arquivos.rowCount() == 0 and not self._lote_ativo:
+            self.cabecalho.setText(self.texto_estado_vazio())
 
     # ---------- filtros ----------
     def _aplicar_filtros(self) -> None:
@@ -253,6 +275,7 @@ class JanelaPrincipal(QMainWindow):
         self.cabecalho.setText("")
         self.detalhe.clear()
         self.acao_exportar.setEnabled(False)
+        self._rotular_exportar()
         pai = caminhos[0] if caminhos[0].is_dir() else caminhos[0].parent
         self.config.ultima_pasta = str(pai)
         self._gen += 1
@@ -299,6 +322,7 @@ class JanelaPrincipal(QMainWindow):
             return
         if n == 0:
             self.statusBar().showMessage("Nenhum XML encontrado no que foi selecionado.", 8000)
+            self.cabecalho.setText(self.texto_estado_vazio())
         self.barra_progresso.setRange(0, n)
         self.barra_progresso.setValue(0)
 
@@ -325,6 +349,7 @@ class JanelaPrincipal(QMainWindow):
         if n == 0 and not cancelado:
             return
         self.acao_exportar.setEnabled(n > 0)
+        self._rotular_exportar()
         self.statusBar().showMessage(
             f"Lote cancelado: {n} arquivos validados." if cancelado else f"{n} arquivos validados.",
             8000)
