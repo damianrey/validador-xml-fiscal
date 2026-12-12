@@ -55,8 +55,15 @@ def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
         str(info.tipo).removesuffix("_PROC"), info.modelo, info.chave, info.dh_emi)
     res.emitente = doc.texto("n:emit/n:xNome")
 
+    if info.versao_layout != "4.00":
+        res.achados.append(Achado(
+            Severidade.ERRO, Camada.DETECCAO,
+            f"Layout {info.versao_layout or '(não informado)'} não suportado (somente 4.00)",
+            "Detecção do documento"))
+        return
     data = info.dh_emi.date() if info.dh_emi else date.today()
-    pacote, ach = amb.registro.selecionar(info.documento, info.versao_layout, data)
+    pacote, ach = amb.registro.selecionar(info.documento, info.versao_layout, data,
+                                          info.mensagem_xsd)
     res.achados.extend(ach)
     if pacote is not None:
         res.pacote_id = pacote.pl_id

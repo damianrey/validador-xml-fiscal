@@ -60,6 +60,16 @@ def _compilar(caminho: Path) -> None:
 def importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCatalogo],
                  perguntar_vigencia: Callable[[str], date | None],
                  origem: str = "importada") -> PacoteSchemas:
+    try:
+        return _importar_zip(zip_path, destino_base, catalogo, perguntar_vigencia, origem)
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError) as e:
+        raise ErroImportacao(
+            f"Arquivo zip corrompido ou protegido por senha: {zip_path.name} ({e})") from e
+
+
+def _importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCatalogo],
+                  perguntar_vigencia: Callable[[str], date | None],
+                  origem: str) -> PacoteSchemas:
     pl_id = zip_path.stem
     final = destino_base / pl_id
     if final.exists():

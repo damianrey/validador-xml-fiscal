@@ -54,6 +54,15 @@ class ContextoRegra:
             regra_id=self.meta.id)
 
 
+    def aviso(self, mensagem: str, el: etree._Element | None = None) -> Achado:
+        """Achado AVISO sem código de rejeição (regra não conclusiva para este documento)."""
+        return Achado(
+            Severidade.AVISO, Camada.REGRA, mensagem, self.meta.fonte,
+            xpath=self.doc.xpath_de(el) if el is not None else None,
+            linha=self.doc.linha_de(el) if el is not None else None,
+            regra_id=self.meta.id)
+
+
 FuncaoRegra = Callable[[ContextoRegra], Iterable[Achado]]
 REGRAS: list[tuple[MetaRegra, FuncaoRegra]] = []
 

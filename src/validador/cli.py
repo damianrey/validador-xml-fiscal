@@ -21,6 +21,8 @@ def _texto(r: ResultadoArquivo) -> str:
     if r.tipo:
         cab += f" — {r.tipo} {r.chave or ''}".rstrip()
     linhas = [cab]
+    if r.tipo:
+        linhas.append(f"  schemas: {r.pacote_id or '—'} · regras {r.versao_regras}")
     for a in r.achados:
         cod = f" {a.codigo_rejeicao}" if a.codigo_rejeicao else ""
         pos = f" linha {a.linha}" if a.linha else ""

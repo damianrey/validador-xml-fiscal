@@ -171,3 +171,18 @@ def test_entrada_de_catalogo_nao_confirmada_propaga(tmp_path):
                         {"NFe": "nfe_v4.00.xsd"}, {}, confirmada=False)
     p = importar_zip(z, dest, [e], _nunca)
     assert p.confirmada is False and p.vigencia_inicio == date(2026, 1, 1)
+
+
+def test_zip_corrompido_vira_erro_importacao(tmp_path):
+    z = _zip(tmp_path, "PL_T.zip")
+    dados = bytearray(z.read_bytes())
+    i = dados.find(b"<xs:schema")
+    dados[i + 5] ^= 0xFF  # CRC deixa de bater
+    z.write_bytes(bytes(dados))
+    dest = tmp_path / "base"
+    dest.mkdir()
+    with pytest.raises(ErroImportacao, match="corrompido ou protegido"):
+        importar_zip(z, dest, [_entrada()], _nunca)
+    assert list(dest.iterdir()) == []
+    pend = importar_pendentes(tmp_path, dest, [_entrada()], _nunca)
+    assert isinstance(pend[0][1], ErroImportacao)  # não derruba a execução

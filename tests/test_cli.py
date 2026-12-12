@@ -52,3 +52,11 @@ def test_alvo_inexistente_retorna_2(monkeypatch, amb, tmp_path, capsys):
 def test_subcomando_base(monkeypatch, amb, capsys):
     assert _main(monkeypatch, amb, "base") == 0
     assert "PL_MINI" in capsys.readouterr().out
+
+
+def test_texto_mostra_pacote_e_versao_das_regras(monkeypatch, amb, tmp_path, capsys):
+    f = tmp_path / "ok.xml"
+    f.write_bytes(montar_nfe())
+    _main(monkeypatch, amb, "validar", str(f))
+    out = capsys.readouterr().out
+    assert "schemas: PL_MINI" in out and "regras 1.0.0" in out

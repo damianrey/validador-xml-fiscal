@@ -11,7 +11,8 @@ _DOCS, _MODELOS = {"nfe"}, {55, 65}
 
 
 @regra(id="NFE-CFOP-TPNF", codigo_rejeicao=None, documentos=_DOCS, modelos=_MODELOS,
-       vigencia=_VIG, fonte="MOC 7.0 Anexo I – CFOP × tpNF (código a confirmar)", ordem=400)
+       vigencia=_VIG, fonte="MOC 7.0 Anexo I – CFOP × tpNF (código a confirmar)",
+       severidade=Severidade.AVISO, ordem=400)
 def cfop_x_tpnf(ctx: ContextoRegra):
     tp = exigir(ctx.doc.texto("n:ide/n:tpNF"))
     for n, det in enumerate(ctx.doc.todos("n:det"), 1):

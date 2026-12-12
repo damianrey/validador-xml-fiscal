@@ -28,9 +28,11 @@ class RegistroBase:
     def _cobre(p: PacoteSchemas, data: date) -> bool:
         return p.vigencia_inicio <= data and (p.vigencia_fim is None or data <= p.vigencia_fim)
 
-    def selecionar(self, documento: str, layout: str,
-                   data: date) -> tuple[PacoteSchemas | None, list[Achado]]:
+    def selecionar(self, documento: str, layout: str, data: date,
+                   mensagem: str | None = None) -> tuple[PacoteSchemas | None, list[Achado]]:
         cand = [p for p in self.pacotes if p.documento == documento and p.layout == layout]
+        # prefere pacotes que contêm o schema da mensagem (ex.: nfeProc); se nenhum tem, segue
+        cand = [p for p in cand if mensagem in p.xsd_raiz] or cand if mensagem else cand
         if not cand:
             return None, [Achado(Severidade.ERRO, Camada.BASE,
                                  f"Nenhum schema instalado para {documento} {layout}", FONTE)]

@@ -14,7 +14,7 @@ def test_padrao_sem_achados():
 def test_cfop_de_saida_em_nota_de_entrada():
     ach = rodar(montar_nfe(tp_nf="0"), *IDS)  # CFOP 5102 com tpNF=0
     assert len(ach) == 1 and ach[0].regra_id == "NFE-CFOP-TPNF"
-    assert ach[0].codigo_rejeicao is None and ach[0].severidade == Severidade.ERRO
+    assert ach[0].codigo_rejeicao is None and ach[0].severidade == Severidade.AVISO
     assert "Item 1" in ach[0].mensagem and "saída" in ach[0].mensagem
 
 

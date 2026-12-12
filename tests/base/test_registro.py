@@ -83,3 +83,17 @@ def test_divergente_gera_aviso(tmp_path):
     pac, ach = RegistroBase([tmp_path]).selecionar("nfe", "4.00", date(2026, 3, 1))
     assert pac.pl_id == "PL_D"
     assert any("diferem do pacote oficial conhecido" in a.mensagem for a in ach)
+
+
+def test_prefere_pacote_que_tem_o_schema_da_mensagem(tmp_path):
+    def pl(pl_id, raiz, origem):
+        d = tmp_path / pl_id
+        d.mkdir()
+        PacoteSchemas(pl_id, "nfe", "4.00", d, date(2026, 1, 1), None, True, raiz, origem).salvar()
+    pl("PL_E", {"NFe": "a.xsd", "nfeProc": "p.xsd"}, "embutida")
+    pl("PL_I", {"NFe": "a.xsd"}, "importada")
+    r = RegistroBase([tmp_path])
+    assert r.selecionar("nfe", "4.00", date(2026, 3, 1))[0].pl_id == "PL_I"
+    assert r.selecionar("nfe", "4.00", date(2026, 3, 1), "nfeProc")[0].pl_id == "PL_E"
+    assert r.selecionar("nfe", "4.00", date(2026, 3, 1), "NFe")[0].pl_id == "PL_I"
+    assert r.selecionar("nfe", "4.00", date(2026, 3, 1), "enviNFe")[0].pl_id == "PL_I"  # ninguém tem

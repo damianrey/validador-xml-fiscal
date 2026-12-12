@@ -28,11 +28,13 @@ def _campo(msg: str) -> str:
 def traduzir_erro_xsd(msg: str) -> str:
     limpa = _NS.sub("", msg)
     if m := re.search(r"Element '([^']+)': This element is not expected\. "
-                      r"Expected is (?:one of )?\( (.+?) \)", limpa):
-        return f"Elemento '{m.group(1)}' não esperado nesta posição; esperado: {m.group(2)}"
+                      r"Expected is (one of )?\( (.+?) \)", limpa):
+        esperado = "esperado um destes" if m.group(2) else "esperado"
+        return f"Elemento '{m.group(1)}' não esperado nesta posição; {esperado}: {m.group(3)}"
     if m := re.search(r"Element '([^']+)': Missing child element\(s\)\. "
-                      r"Expected is (?:one of )?\( (.+?) \)", limpa):
-        return f"Elemento '{m.group(1)}': Falta elemento obrigatório: {m.group(2)}"
+                      r"Expected is (one of )?\( (.+?) \)", limpa):
+        um = " (um destes)" if m.group(2) else ""
+        return f"Elemento '{m.group(1)}': Falta elemento obrigatório{um}: {m.group(3)}"
     if m := re.search(r"The attribute '([^']+)' is required but missing", limpa):
         return f"{_campo(limpa)}Atributo obrigatório ausente: {m.group(1)}"
     if m := re.search(r"\[facet 'pattern'\] The value '(.*)' is not accepted by the pattern '(.*)'",
@@ -46,7 +48,7 @@ def traduzir_erro_xsd(msg: str) -> str:
         return f"{_campo(limpa)}Valor '{m.group(1)}' não é um dos permitidos: {m.group(2)}"
     if "is not a valid value of the atomic type" in limpa:
         return f"{_campo(limpa)}Valor inválido para o tipo do campo"
-    return msg
+    return limpa
 
 
 def validar_xsd(arvore: etree._ElementTree, info: InfoDocumento,

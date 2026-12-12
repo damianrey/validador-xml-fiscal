@@ -73,7 +73,7 @@ def test_mensagem_sem_schema_no_pacote():
     (f"Element '{NS}infNFe': This element is not expected. Expected is ( {NS}ide ).",
      "Elemento 'infNFe' não esperado nesta posição; esperado: ide"),
     (f"Element '{NS}ide': Missing child element(s). Expected is one of ( {NS}a, {NS}b ).",
-     "Falta elemento obrigatório: a, b"),
+     "Falta elemento obrigatório (um destes): a, b"),
     (f"Element '{NS}x': [facet 'pattern'] The value 'Z' is not accepted by the pattern '[0-9]+'.",
      "Valor 'Z' não atende ao formato exigido ([0-9]+)"),
     (f"Element '{NS}x': [facet 'maxLength'] The value has a length of '9'; this exceeds the allowed maximum length of '5'.",
@@ -82,7 +82,9 @@ def test_mensagem_sem_schema_no_pacote():
      "Valor 'Z' não é um dos permitidos: 'A', 'B'"),
     (f"Element '{NS}x': 'Z' is not a valid value of the atomic type '{NS}T'.",
      "Valor inválido para o tipo do campo"),
-    ("Mensagem desconhecida do libxml2", "Mensagem desconhecida do libxml2"),
+    (f"Element '{NS}infNFe': This element is not expected. Expected is one of ( {NS}x, {NS}y ).",
+     "Elemento 'infNFe' não esperado nesta posição; esperado um destes: x, y"),
+    (f"Mensagem {NS}desconhecida do libxml2", "Mensagem desconhecida do libxml2"),
 ])
 def test_traduzir_erro_xsd(bruto, esperado):
     assert esperado in traduzir_erro_xsd(bruto)

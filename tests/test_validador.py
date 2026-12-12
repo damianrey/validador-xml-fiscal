@@ -67,3 +67,11 @@ def test_pasta_com_arquivos_ruins_continua(amb, tmp_path):
     assert por["vazio.xml"].achados[0].camada == Camada.LEITURA
     rec = [r.caminho.name for r in v.validar_pasta(p, amb, recursivo=True)]
     assert "fundo.XML" in rec and len(rec) == 5
+
+
+def test_layout_diferente_de_4_00_para_o_pipeline(amb):
+    r = v.validar_bytes(montar_nfe(versao="3.10"), Path("a.xml"), amb)
+    assert [a.camada for a in r.achados] == [Camada.DETECCAO]
+    assert "Layout 3.10 não suportado" in r.achados[0].mensagem
+    assert r.achados[0].severidade == Severidade.ERRO and r.pacote_id is None
+
