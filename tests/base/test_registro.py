@@ -73,3 +73,13 @@ def test_carregar_catalogo(tmp_path):
     c = carregar_catalogo(f)
     assert c[0].pl_id == "PL_X" and c[0].vigencia_inicio == date(2026, 1, 1)
     assert c[0].vigencia_fim is None
+
+
+def test_divergente_gera_aviso(tmp_path):
+    d = tmp_path / "PL_D"
+    d.mkdir()
+    PacoteSchemas("PL_D", "nfe", "4.00", d, date(2026, 1, 1), None, True,
+                  {"NFe": "a.xsd"}, "importada", divergente=True).salvar()
+    pac, ach = RegistroBase([tmp_path]).selecionar("nfe", "4.00", date(2026, 3, 1))
+    assert pac.pl_id == "PL_D"
+    assert any("diferem do pacote oficial conhecido" in a.mensagem for a in ach)

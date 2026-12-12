@@ -47,6 +47,9 @@ class RegistroBase:
             escolhido = min(cand, key=distancia)
             achados.append(_aviso(
                 f"Data de emissão fora da vigência dos schemas instalados; usado {escolhido.pl_id}"))
+        if escolhido.divergente:
+            achados.append(_aviso(
+                f"Schemas {escolhido.pl_id} diferem do pacote oficial conhecido"))
         if not escolhido.confirmada:
             achados.append(_aviso(f"Schemas {escolhido.pl_id} com vigência não confirmada"))
         return escolhido, achados

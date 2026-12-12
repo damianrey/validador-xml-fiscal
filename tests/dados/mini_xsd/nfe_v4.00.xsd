@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.portalfiscal.inf.br/nfe" targetNamespace="http://www.portalfiscal.inf.br/nfe" elementFormDefault="qualified">
+  <xs:include schemaLocation="tiposBasico_v4.00.xsd"/>
+  <xs:element name="NFe">
+    <xs:complexType><xs:sequence>
+      <xs:element name="infNFe">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="ide"><xs:complexType><xs:sequence>
+              <xs:element name="cUF" type="xs:string"/><xs:element name="cNF" type="xs:string"/>
+              <xs:element name="natOp" type="xs:string"/><xs:element name="mod" type="xs:string"/>
+              <xs:element name="serie" type="xs:string"/><xs:element name="nNF" type="TNNF"/>
+              <xs:element name="dhEmi" type="xs:string"/><xs:element name="tpNF" type="xs:string"/>
+              <xs:element name="idDest" type="xs:string"/><xs:element name="cMunFG" type="xs:string"/>
+              <xs:element name="tpImp" type="xs:string"/><xs:element name="tpEmis" type="xs:string"/>
+              <xs:element name="cDV" type="xs:string"/><xs:element name="tpAmb" type="xs:string"/>
+              <xs:element name="finNFe" type="xs:string"/><xs:element name="indFinal" type="xs:string"/>
+              <xs:element name="indPres" type="xs:string"/><xs:element name="procEmi" type="xs:string"/>
+              <xs:element name="verProc" type="xs:string"/>
+            </xs:sequence></xs:complexType></xs:element>
+            <xs:element name="emit"><xs:complexType><xs:sequence>
+              <xs:element name="CNPJ" type="xs:string"/><xs:element name="xNome" type="TXNome"/>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence></xs:complexType></xs:element>
+            <xs:element name="det" maxOccurs="unbounded"><xs:complexType><xs:sequence>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence><xs:attribute name="nItem" type="xs:string"/></xs:complexType></xs:element>
+            <xs:element name="total"><xs:complexType><xs:sequence>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence></xs:complexType></xs:element>
+          </xs:sequence>
+          <xs:attribute name="versao" type="xs:string" use="required"/>
+          <xs:attribute name="Id" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>
