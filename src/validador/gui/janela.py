@@ -233,42 +233,59 @@ class JanelaPrincipal(QMainWindow):
         self.atualizar_rotulo_base()
 
     def recarregar_base(self) -> None:
-        self._avisar_erros(self.amb.recarregar_base(self.perguntar_vigencia), set())
+        msgs = self._erros_importacao(self.amb.recarregar_base(self.perguntar_vigencia), set())
+        if msgs:
+            self.avisar("\n".join(msgs))
         self.atualizar_rotulo_base()
 
-    def _avisar_erros(self, resultados, copias: set[Path]) -> None:
+    @staticmethod
+    def _erros_importacao(resultados, copias: set[Path]) -> list[str]:
+        msgs = []
         for caminho, r in resultados:
             if isinstance(r, ErroImportacao):
-                self.avisar(f"Não foi possível importar {caminho.name}: {r}")
+                msgs.append(f"Não foi possível importar {caminho.name}: {r}")
                 if caminho in copias:
                     caminho.unlink(missing_ok=True)
+        return msgs
 
     def _importar_zips(self, zips: list[Path]) -> None:
         if self.amb.dados is None:
             self.avisar("Pasta de dados indisponível: não é possível importar pacotes.")
             return
         pacotes = self.amb.dados / "pacotes"
+        msgs: list[str] = []
         for z in zips:
             destino = pacotes / z.name
+            if (self.amb.dados / "base" / z.stem).exists():
+                msgs.append(f"{z.stem} já está na base; {z.name} não foi importado de novo.")
+                continue
             if destino.exists():
-                self.avisar(f"Pacote {z.name} já existe em {pacotes}; "
+                msgs.append(f"Pacote {z.name} já existe em {pacotes}; "
                             "renomeie ou remova o antigo.")
                 continue
             try:
                 shutil.copy2(z, destino)
             except OSError as e:
-                self.avisar(f"Não foi possível copiar {z.name} para {pacotes}: {e}")
+                msgs.append(f"Não foi possível copiar {z.name} para {pacotes}: {e}")
                 continue
-            self._avisar_erros(self.amb.recarregar_base(self.perguntar_vigencia), {destino})
+            msgs += self._erros_importacao(
+                self.amb.recarregar_base(self.perguntar_vigencia), {destino})
+        if msgs:
+            self.avisar("\n".join(msgs))
         self.atualizar_rotulo_base()
 
     def abrir_caminhos(self, caminhos: list[Path]) -> None:
         zips = [c for c in caminhos if c.is_file() and c.suffix.lower() == ".zip"]
         if zips:
             self._importar_zips(zips)
-            caminhos = [c for c in caminhos if c not in zips]
-            if not caminhos:
-                return
+        resto = [c for c in caminhos if c not in zips]
+        ignorados = [c for c in resto if not (c.is_dir() or c.suffix.lower() == ".xml")]
+        caminhos = [c for c in resto if c not in ignorados]
+        if ignorados:
+            nomes = ", ".join(c.name for c in ignorados)
+            self.statusBar().showMessage(f"Arquivo ignorado (não é XML, pasta nem zip): {nomes}", 10000)
+        if not caminhos:
+            return
         self._parar_lote()
         self.modelo_arquivos.limpar()
         self.modelo_achados.definir(None)

@@ -99,3 +99,53 @@ def test_cabecalho_nao_interpreta_html(qtbot, amb, tmp_path):
     j.aguardar_lote()
     assert j.cabecalho.textFormat() == Qt.PlainText
     assert "<b>X</b>" in j.cabecalho.text()
+
+
+def _zip_ok(pasta, nome="PL_NOVO.zip"):
+    import zipfile
+    mini = Path(__file__).resolve().parents[1] / "dados" / "mini_xsd"
+    z = pasta / nome
+    with zipfile.ZipFile(z, "w") as zf:
+        for f in ("nfe_v4.00.xsd", "tiposBasico_v4.00.xsd"):
+            zf.writestr(f, (mini / f).read_bytes())
+    return z
+
+
+def test_soltar_nao_xml_preserva_resultados(qtbot, amb, tmp_path):
+    from tests.fabrica import montar_nfe
+    (tmp_path / "a.xml").write_bytes(montar_nfe())
+    pdf = tmp_path / "manual.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    j = _janela(qtbot, amb)
+    j.abrir_caminhos([tmp_path / "a.xml"])
+    j.aguardar_lote()
+    j.abrir_caminhos([pdf])
+    j.aguardar_lote()
+    assert j.lista_arquivos.model().rowCount() == 1
+    msg = j.statusBar().currentMessage()
+    assert "ignorado" in msg and "manual.pdf" in msg
+
+
+def test_varios_zips_ruins_uma_unica_mensagem(qtbot, tmp_path):
+    amb = _amb_com(tmp_path / "d")
+    j = _janela(qtbot, amb)
+    ruins = []
+    for nome in ("a.zip", "b.zip"):
+        z = tmp_path / nome
+        z.write_bytes(b"nao e zip")
+        ruins.append(z)
+    j.abrir_caminhos(ruins)
+    assert len(j.avisos) == 1 and "a.zip" in j.avisos[0] and "b.zip" in j.avisos[0]
+
+
+def test_zip_cujo_pl_ja_esta_na_base_diz_isso(qtbot, tmp_path):
+    amb = _amb_com(tmp_path / "d")
+    j = _janela(qtbot, amb)
+    j.perguntar_vigencia = lambda nome: __import__("datetime").date(2026, 5, 1)
+    z = _zip_ok(tmp_path)
+    j.abrir_caminhos([z])
+    assert [p.pl_id for p in amb.registro.pacotes] == ["PL_NOVO"] and j.avisos == []
+    (tmp_path / "d" / "pacotes" / "PL_NOVO.zip").unlink()
+    j.abrir_caminhos([z])
+    assert len(j.avisos) == 1 and "PL_NOVO" in j.avisos[0] and "já está na base" in j.avisos[0]
+    assert not (tmp_path / "d" / "pacotes" / "PL_NOVO.zip").exists()

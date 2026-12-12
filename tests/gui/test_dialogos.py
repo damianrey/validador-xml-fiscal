@@ -125,7 +125,7 @@ def test_arquivo_que_nao_e_xml_nem_zip_e_ignorado(qtbot, tmp_path):
     txt.write_text("x")
     j.abrir_caminhos([txt])
     j.aguardar_lote()
-    assert "Nenhum XML" in j.statusBar().currentMessage() and j.avisos == []
+    assert "gnorado" in j.statusBar().currentMessage() and j.avisos == []
     assert list((tmp_path / "d" / "pacotes").iterdir()) == []
 
 
