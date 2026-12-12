@@ -46,12 +46,13 @@ def _der_utf8(texto: str) -> bytes:
 def gerar_pki(cnpj: str = "11222333000181", *, nome: str = "EMPRESA TESTE LTDA",
               inicio: datetime = datetime(2026, 1, 1, tzinfo=_UTC),
               fim: datetime = datetime(2027, 1, 1, tzinfo=_UTC),
-              com_cnpj: bool = True) -> Pki:
+              com_cnpj: bool = True,
+              ac_fim: datetime = datetime(2100, 1, 1, tzinfo=_UTC)) -> Pki:
     def nova():
         return rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
     k_raiz, k_int, k_folha = nova(), nova(), nova()
-    amplo_ini, amplo_fim = datetime(2000, 1, 1, tzinfo=_UTC), datetime(2100, 1, 1, tzinfo=_UTC)
+    amplo_ini, amplo_fim = datetime(2000, 1, 1, tzinfo=_UTC), ac_fim
     n_raiz, n_int = _nome("AC RAIZ TESTE"), _nome("AC INTERMEDIARIA TESTE")
     raiz = _emitir(n_raiz, k_raiz.public_key(), n_raiz, k_raiz, amplo_ini, amplo_fim, ca=True)
     inter = _emitir(n_int, k_int.public_key(), n_raiz, k_raiz, amplo_ini, amplo_fim, ca=True)
