@@ -85,3 +85,37 @@ def test_cte_mostra_mensagem_e_xml(qtbot):
 def test_ilegivel(qtbot):
     a = _aba(qtbot, b"<a")
     assert a.aviso.text() == "Não foi possível ler o XML."
+
+
+def _grande():
+    from decimal import Decimal
+    itens = tuple((Decimal("1"), Decimal("1.00"), Decimal("1.00"), "5102") for _ in range(990))
+    return montar_nfe(itens=itens, v_prod=Decimal("990.00"), v_nf=Decimal("990.00"))
+
+
+def test_final_nota_grande_mostra_rapido_e_cacheia(qtbot):  # Important 3
+    import time
+    a = _aba(qtbot)
+    x = _grande()
+    t0 = time.perf_counter()
+    a.mostrar(x)
+    assert time.perf_counter() - t0 < 1.0
+    a.mostrar(montar_nfe())
+    t0 = time.perf_counter()
+    a.mostrar(x)
+    assert time.perf_counter() - t0 < 0.3
+
+
+def test_final_hover_na_raiz_rapido(qtbot):  # Important 3
+    import time
+    a = _aba(qtbot, _grande())
+    raiz = min(a._mapa["xml"], key=len)
+    t0 = time.perf_counter()
+    a.passar_mouse(raiz, origem="xml")
+    assert time.perf_counter() - t0 < 0.15
+
+
+def test_final_valor_nao_finito_nao_deixa_nota_anterior(qtbot):  # Important 1
+    a = _aba(qtbot, montar_nfe(nnf="111"))
+    a.mostrar(montar_nfe(nnf="222").replace(b"<vNF>20.00</vNF>", b"<vNF>NaN</vNF>"))
+    assert "<nNF>222</nNF>" in a.xml.toPlainText()

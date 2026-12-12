@@ -59,6 +59,9 @@ def _decimal(v: str) -> str:
         d = Decimal(v)
     except InvalidOperation:
         return v
+    exp = d.as_tuple().exponent
+    if not d.is_finite() or not isinstance(exp, int) or abs(exp) > 30 or d.adjusted() > 30:
+        return v  # texto fora do normal fica como está no XML
     casas = max(2, -d.as_tuple().exponent) if d.as_tuple().exponent < 0 else 2
     txt = f"{d:,.{casas}f}"
     return txt.replace(",", "X").replace(".", ",").replace("X", ".")
@@ -272,7 +275,10 @@ class _Indices:
         return _LINK.format(i=self.de(chave), t=texto)
 
 
-def html_espelho(esp: Espelho) -> tuple[str, list[str]]:
+MAX_ITENS_ESPELHO = 100  # tabela maior que isso deixa o QTextBrowser lento
+
+
+def html_espelho(esp: Espelho, max_itens: int = MAX_ITENS_ESPELHO) -> tuple[str, list[str]]:
     ix = _Indices()
     out = ['<html><body style="font-family:Segoe UI,Arial;font-size:9pt">']
     for b in esp.blocos:
@@ -282,10 +288,13 @@ def html_espelho(esp: Espelho) -> tuple[str, list[str]]:
                        'style="border-color:#bbb;border-collapse:collapse"><tr>')
             out += [f'<th bgcolor="#eeeeee">{escape(c)}</th>' for c in b.colunas]
             out.append("</tr>")
-            for linha in b.tabela:
+            for linha in b.tabela[:max_itens]:
                 out.append("<tr>" + "".join(
                     f"<td>{ix.link(c.chave, escape(c.exibido))}</td>" for c in linha) + "</tr>")
             out.append("</table>")
+            if len(b.tabela) > max_itens:
+                out.append(f'<p style="color:#9a6700">Mostrando {max_itens} de {len(b.tabela)} '
+                           "itens; os demais estão no XML ao lado.</p>")
         else:
             out.append('<table cellspacing="0" cellpadding="2">')
             for c in b.campos:

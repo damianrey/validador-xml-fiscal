@@ -1,8 +1,11 @@
 """Aba "Espelho e XML": hover nos dois sentidos e destaque de achado."""
 from __future__ import annotations
 
+import hashlib
+from collections import OrderedDict
+
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt
-from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
+from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor, QTextDocument
 from PySide6.QtWidgets import (QLabel, QSplitter, QTextBrowser, QTextEdit, QToolTip, QVBoxLayout,
                                QWidget)
 
@@ -11,6 +14,8 @@ from ..espelho import html_espelho, montar_espelho, xml_formatado
 COR_HOVER = "#ffe9a8"
 COR_ACHADO = "#f8d0d6"
 LADOS = ("espelho", "xml")
+_CACHE_MAX = 8
+_MAX_HOVER_GRUPO = 200  # hover em grupo enorme destaca só a própria tag
 
 
 def _casa(chave: str, alvo: str) -> bool:
@@ -49,6 +54,7 @@ class AbaEspelho(QWidget):
         self._dicas: dict[str, str] = {}
         self._hover: str | None = None
         self._achado: str | None = None
+        self._cache: OrderedDict = OrderedDict()
 
     # ---------- conteúdo ----------
     def mostrar_aviso(self, texto: str) -> None:
@@ -57,35 +63,64 @@ class AbaEspelho(QWidget):
 
     def mostrar(self, conteudo: bytes | None, mensagem: str = "") -> None:
         self._hover = self._achado = None
-        self._dicas = {}
-        h_xml, ch_xml = xml_formatado(conteudo) if conteudo else ("", [])
-        if not h_xml:
+        estado = self._estado(conteudo) if conteudo else None
+        if estado is None:
             for b in self._browsers.values():
-                b.clear()
+                b.setDocument(QTextDocument(b))
             self._chaves = {"espelho": [], "xml": []}
             self._mapa = {"espelho": {}, "xml": {}}
+            self._dicas = {}
             self.mostrar_aviso(mensagem or "Não foi possível ler o XML.")
             return
-        esp = montar_espelho(conteudo)
-        if esp is None:
-            h_esp, ch_esp = ("<p>Espelho disponível só para NF-e e NFC-e.</p>", [])
-        else:
-            h_esp, ch_esp = html_espelho(esp)
-            for b in esp.blocos:
-                for c in b.campos + [c for linha in (b.tabela or []) for c in linha]:
-                    if c.chave and c.dica:
-                        self._dicas[c.chave] = c.dica
-        self.espelho.setHtml(h_esp)
-        self.xml.setHtml(h_xml)
-        self._chaves = {"espelho": ch_esp, "xml": ch_xml}
-        self._mapa = {lado: self._mapear(lado) for lado in LADOS}
+        docs, self._chaves, self._mapa, self._dicas = estado
+        for lado in LADOS:
+            self._browsers[lado].setDocument(docs[lado])
         self.mostrar_aviso(mensagem)
         self._pintar()
 
-    def _mapear(self, lado: str) -> dict[str, list[tuple[int, int]]]:
-        chaves = self._chaves[lado]
+    def _estado(self, conteudo: bytes):
+        chave = hashlib.sha256(conteudo).hexdigest()
+        if chave in self._cache:
+            self._cache.move_to_end(chave)
+            return self._cache[chave]
+        h_xml, ch_xml = xml_formatado(conteudo)
+        if not h_xml:
+            return None
+        dicas: dict[str, str] = {}
+        try:
+            esp = montar_espelho(conteudo)
+        except Exception:  # noqa: BLE001 — o espelho nunca derruba a aba
+            esp = None
+            h_esp, ch_esp = ("<p>Não foi possível montar o espelho desta nota.</p>", [])
+        else:
+            if esp is None:
+                h_esp, ch_esp = ("<p>Espelho disponível só para NF-e e NFC-e.</p>", [])
+            else:
+                h_esp, ch_esp = html_espelho(esp)
+                for b in esp.blocos:
+                    for c in b.campos + [c for linha in (b.tabela or []) for c in linha]:
+                        if c.chave and c.dica:
+                            dicas[c.chave] = c.dica
+        docs = {}
+        chaves = {"espelho": ch_esp, "xml": ch_xml}
+        for lado, html in (("espelho", h_esp), ("xml", h_xml)):
+            doc = QTextDocument(self)  # montado fora do widget: muito mais rápido
+            doc.setHtml(html)
+            docs[lado] = doc
+        mapa = {lado: self._mapear(docs[lado], chaves[lado]) for lado in LADOS}
+        estado = (docs, chaves, mapa, dicas)
+        self._cache[chave] = estado
+        while len(self._cache) > _CACHE_MAX:
+            antigos, *_ = self._cache.popitem(last=False)[1]
+            for d in antigos.values():
+                if all(b.document() is not d for b in self._browsers.values()):
+                    d.deleteLater()
+        return estado
+
+    @staticmethod
+    def _mapear(doc: QTextDocument, chaves: list[str]) -> dict[str, list[tuple[int, int]]]:
         mapa: dict[str, list[tuple[int, int]]] = {}
-        bloco = self._browsers[lado].document().begin()
+        bloco = doc.begin()
         while bloco.isValid():
             it = bloco.begin()
             while not it.atEnd():
@@ -142,7 +177,7 @@ class AbaEspelho(QWidget):
         self._pintar()
         if chave:
             for lado in LADOS:
-                if lado != origem:
+                if lado != origem and len(self._alvos(lado, chave)) <= _MAX_HOVER_GRUPO:
                     self._rolar_ate(lado, chave)
 
     def destacar_achado(self, xpath: str | None) -> str:
@@ -182,7 +217,10 @@ class AbaEspelho(QWidget):
             for alvo, cor in ((self._achado, COR_ACHADO), (self._hover, COR_HOVER)):
                 fmt = QTextCharFormat()
                 fmt.setBackground(QColor(cor))
-                for c in self._alvos(lado, alvo):
+                alvos = self._alvos(lado, alvo)
+                if cor == COR_HOVER and len(alvos) > _MAX_HOVER_GRUPO:
+                    alvos = [c for c in alvos if c == alvo]
+                for c in alvos:
                     for ini, fim in self._mapa[lado][c]:
                         s = QTextEdit.ExtraSelection()
                         cur = QTextCursor(b.document())

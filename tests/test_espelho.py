@@ -170,3 +170,24 @@ def test_nota_grande_rapida():
     html_espelho(montar_espelho(xml))
     xml_formatado(xml)
     assert time.perf_counter() - t0 < 1.0
+
+
+def test_final_decimal_nao_finito_e_expoente_enorme_nao_quebram():  # Important 1 e 2
+    import time
+    for valor in (b"NaN", b"Infinity", b"sNaN", b"1E+50000000", b"1E-999999999"):
+        xml = montar_nfe().replace(b"<vNF>20.00</vNF>", b"<vNF>" + valor + b"</vNF>")
+        t0 = time.perf_counter()
+        esp = montar_espelho(xml)
+        assert time.perf_counter() - t0 < 0.5
+        vnf = _campo(_bloco(esp, "Totais"), "Valor total da nota")
+        assert vnf.exibido == vnf.bruto == valor.decode()
+
+
+def test_final_itens_limitados_no_html_com_aviso():
+    from validador.espelho import html_espelho
+    itens = tuple((Decimal("1"), Decimal("1.00"), Decimal("1.00"), "5102") for _ in range(250))
+    esp = montar_espelho(montar_nfe(itens=itens, v_prod=Decimal("250.00"), v_nf=Decimal("250.00")))
+    h, chaves = html_espelho(esp)
+    assert "Mostrando 100 de 250 itens" in h
+    assert any(c.endswith("/det[100]/prod/vProd") for c in chaves)
+    assert not any("/det[101]/" in c for c in chaves)
