@@ -1,6 +1,7 @@
 """Janela principal (spec 9): lista de arquivos, achados, detalhe e trecho do XML."""
 from __future__ import annotations
 
+import hashlib
 import shutil
 import time
 from collections.abc import Callable
@@ -13,7 +14,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices, QAction, QKeySequence, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
                                QLabel, QListView, QMainWindow, QProgressBar, QPushButton,
-                               QMessageBox, QSplitter, QTableView, QTextBrowser, QToolBar, QVBoxLayout,
+                               QMessageBox, QSplitter, QTabWidget, QTableView, QTextBrowser, QToolBar, QVBoxLayout,
                                QWidget)
 
 from ..config import Config
@@ -22,6 +23,7 @@ from ..relatorio import gerar_html, trecho_xml
 from ..versao import VERSAO_APP
 from ..validador import Ambiente, indicador_base
 from ..base.importador import ErroImportacao
+from .aba_espelho import AbaEspelho
 from .dialogos import DialogoSobre, GerenciarBase, perguntar_vigencia
 from .exportar import exportar_html, exportar_pdf
 from .modelos import FiltroAchados, ModeloAchados, ModeloArquivos
@@ -40,6 +42,9 @@ class JanelaPrincipal(QMainWindow):
         self._thread: LoteThread | None = None
         self._gen = 0
         self._lote_ativo = False
+        self._bytes: dict[Path, bytes] = {}
+        self._espelho_de: Path | None = None
+        self._espelho_mudou = False
         self.avisar: Callable[[str], None] = lambda msg: QMessageBox.warning(
             self, "Validador XML Fiscal", msg)
         self.perguntar_vigencia: Callable[[str], date | None] = (
@@ -134,7 +139,13 @@ class JanelaPrincipal(QMainWindow):
         lay.addWidget(self.detalhe, 2)
         divisor = QSplitter()
         divisor.addWidget(self.lista_arquivos)
-        divisor.addWidget(direita)
+        self.abas = QTabWidget()
+        self.abas.setAccessibleName("Abas do arquivo selecionado")
+        self.abas.addTab(direita, "Achados")
+        self.aba_espelho = AbaEspelho()
+        self.abas.addTab(self.aba_espelho, "Espelho e XML")
+        self.abas.currentChanged.connect(lambda _i: self._atualizar_espelho())
+        divisor.addWidget(self.abas)
         divisor.setStretchFactor(1, 1)
         divisor.setSizes([300, 900])
         self.setCentralWidget(divisor)
@@ -306,6 +317,8 @@ class JanelaPrincipal(QMainWindow):
         if not caminhos:
             return
         self._parar_lote()
+        self._bytes.clear()
+        self._espelho_de = None
         self.modelo_arquivos.limpar()
         self.modelo_achados.definir(None)
         self.cabecalho.setText("")
@@ -413,6 +426,8 @@ class JanelaPrincipal(QMainWindow):
             p = res.provavel_rejeicao
             linhas.append(f"Provável retorno SEFAZ: {p.codigo_rejeicao} – {p.mensagem}")
         self.cabecalho.setText("\n".join(linhas))
+        self._espelho_de = None
+        self._atualizar_espelho()
 
     def _achado_atual(self) -> tuple[ResultadoArquivo, Achado] | None:
         sel = self.tabela_achados.selectionModel().selectedRows()
@@ -422,7 +437,40 @@ class JanelaPrincipal(QMainWindow):
         origem = self.proxy.mapToSource(sel[0]).row()
         return self.modelo_arquivos.resultado(arq.row()), self.modelo_achados.achado(origem)
 
+    def _resultado_atual(self) -> ResultadoArquivo | None:
+        idx = self.lista_arquivos.currentIndex()
+        return self.modelo_arquivos.resultado(idx.row()) if idx.isValid() else None
+
+    def _atualizar_espelho(self) -> None:
+        if self.abas.currentIndex() != 1:
+            return
+        res = self._resultado_atual()
+        if res is None:
+            self._espelho_de = None
+            self.aba_espelho.mostrar(None, "Nenhum arquivo selecionado.")
+            return
+        if self._espelho_de != res.caminho:
+            self._espelho_de = res.caminho
+            dados = self._bytes.get(res.caminho)
+            if dados is None:
+                try:
+                    dados = res.caminho.read_bytes()
+                except OSError:
+                    self.aba_espelho.mostrar(None, "O arquivo não está mais disponível em disco.")
+                    self._espelho_mudou = True
+                    return
+                self._bytes[res.caminho] = dados
+            self._espelho_mudou = bool(res.sha256) and \
+                hashlib.sha256(dados).hexdigest() != res.sha256
+            self.aba_espelho.mostrar(dados, (
+                "O arquivo mudou desde a validação; revalide para ligar os achados ao espelho."
+                if self._espelho_mudou else ""))
+        if not self._espelho_mudou:
+            par = self._achado_atual()
+            self.aba_espelho.destacar_achado(par[1].xpath if par else None)
+
     def _achado_selecionado(self, *_args) -> None:
+        self._atualizar_espelho()
         par = self._achado_atual()
         if par is None:
             return
