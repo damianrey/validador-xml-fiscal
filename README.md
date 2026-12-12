@@ -1,1 +1,108 @@
-# validador-xml-fiscal
+# Validador XML Fiscal
+
+Ferramenta de diagnóstico de XMLs fiscais eletrônicos (NF-e, NFC-e e CT-e) para quem dá suporte a clientes de uma softwarehouse. Aponta **o que está errado, onde e por quê**, com o código de rejeição da SEFAZ quando a regra o define e a fonte oficial (XSD, NT ou MOC).
+
+Casos de uso:
+
+- **Rejeição na transmissão:** o XML foi rejeitado (ou vai ser) e é preciso descobrir a causa.
+- **Importação de XML de terceiros:** o ERP do cliente não importa o XML de um fornecedor ou um CT-e.
+
+Tudo roda **offline**: o app nunca acessa a internet. Os schemas novos entram pelo zip oficial do portal, baixado e colocado numa pasta.
+
+> **Status:** núcleo e linha de comando prontos (plano 1). Ainda **não** existem: verificação de assinatura digital e protocolo, as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE), interface gráfica, relatório HTML/PDF e executável portátil. Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e o [plano 1](docs/superpowers/plans/2026-12-12-plano-1-nucleo-cli.md).
+
+## O que valida hoje
+
+Para cada arquivo, o pipeline executa:
+
+1. **Leitura:** arquivo vazio, BOM, encoding declarado × real, XML mal formado (com linha), DOCTYPE/entidades.
+2. **Detecção:** `NFe`, `nfeProc`, `enviNFe` (1 nota), `CTe`, `cteProc`; modelo, layout, `dhEmi`, chave. Só layout 4.00.
+3. **Seleção do pacote de schemas** vigente na data de emissão (`dhEmi`).
+4. **XSD oficial**, com mensagens em português (código 225).
+5. **Regras de negócio** (as que têm código só entram com fonte e teste):
+
+| Regra | Código | Verifica |
+|---|---|---|
+| `NFE-CHAVE-DV` | 236 | DV da chave de acesso e coerência com `cDV` |
+| `NFE-CHAVE-CAMPOS` | 502 | chave × cUF, AAMM, CNPJ/CPF, modelo, série, nNF, tpEmis, cNF |
+| `NFE-EMIT-CNPJ` | 207 | CNPJ do emitente (numérico e **alfanumérico**) |
+| `NFE-TOT-VPROD` | 564 | `vProd` do total × soma dos itens |
+| `NFE-TOT-VNF` | 610 | `vNF` × cálculo dos totais |
+| `NFE-ITEM-VPROD` | 629 | `vProd` do item × `qCom × vUnCom` (tolerância 0,01) |
+| `NFE-EMIT-CMUN-UF` | 273 | município do emitente pertence à UF |
+| `NFE-CFOP-TPNF` | — (aviso) | CFOP de entrada/saída × `tpNF` |
+| `NFE-EMIT-CMUN-EXISTE` | — (aviso) | município existe na tabela do IBGE |
+
+Notas com ICMS desonerado ou serviços (ISSQN) geram **aviso** em vez de 564/610, porque a regra não é conclusiva nesses casos. Regras sem código confirmado no MOC nunca recebem código de rejeição.
+
+## Instalação (desenvolvimento)
+
+Requer Python 3.12+.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -e .[dev]
+```
+
+## Uso
+
+```powershell
+# um arquivo
+.venv\Scripts\validador validar nota.xml
+
+# uma pasta (com subpastas) e saída em JSON
+.venv\Scripts\validador validar C:\xmls --recursivo --formato json
+
+# pacotes de schemas instalados
+.venv\Scripts\validador base
+```
+
+Código de saída: `0` sem erros, `1` com algum erro, `2` erro de uso. Cada achado informa severidade (`ERRO`/`AVISO`/`INFO`), camada, código de rejeição (se houver), mensagem, caminho no XML, linha e fonte. O relatório mostra também o pacote de schemas e a versão das regras usados.
+
+## Base de schemas
+
+- A base embutida (`base_embutida/`) traz os PLs oficiais de NF-e (010h e 010i) e CT-e 4.00 (NT 2026.004 RTC), o catálogo de PLs, as tabelas de UF e municípios (IBGE) e funciona logo após clonar.
+- Para atualizar: baixe o `PL_...zip` no Portal Nacional da NF-e / Portal do CT-e e coloque na pasta `pacotes/` (em desenvolvimento, `dados_dev/pacotes/`). Na próxima execução o app importa o zip: aceita só `.xsd`, recusa caminhos suspeitos, executáveis, zips corrompidos e referências a endereços externos, e compila os schemas antes de usá-los.
+- **Vigência:** vem do catálogo embutido. Pacotes que não estão no catálogo, ou que estão com vigência provisória, aparecem como **"vigência não confirmada"** em todo relatório que os usa.
+- Os PLs recentes de NF-e não trazem `procNFe_v4.00.xsd` e `enviNFe_v4.00.xsd`; esses dois arquivos oficiais foram copiados do PL 9p.
+
+### Ferramentas do mantenedor
+
+```powershell
+# regenera a tabela de municípios (IBGE; a única etapa que usa a internet)
+python tools/atualizar_tabelas.py
+
+# embute um PL oficial na base e atualiza o catálogo
+python tools/embutir_pl.py <PL.zip> --vigencia AAAA-MM-DD --nt "NT 20xx.xxx vX" [--complemento <PL9p.zip>] [--provisoria]
+```
+
+## Testes
+
+```powershell
+.venv\Scripts\pytest -q
+```
+
+Os testes usam XMLs sintéticos gerados por `tests/fabrica.py` (nenhum dado real de cliente) e, na integração, os XSDs oficiais embutidos. Nenhum XML autorizado ou assinado de verdade foi usado até agora.
+
+## Privacidade
+
+XMLs fiscais contêm dados pessoais e comerciais. O app não envia nada para fora da máquina, e nenhum XML real de cliente deve ser commitado neste repositório (a pasta `dados_dev/` fica no `.gitignore`).
+
+## Estrutura
+
+```
+src/validador/
+  core/     leitura, detecção, XSD, dígitos verificadores, modelo de achados
+  base/     pacotes de schemas, catálogo, importação de zip, tabelas
+  regras/   motor de regras e regras da NF-e
+  validador.py  orquestrador do pipeline
+  cli.py        linha de comando
+base_embutida/  schemas oficiais, catálogo de PLs, tabelas
+tools/          scripts do mantenedor
+tests/          testes
+docs/           design e planos
+```
+
+## Licença
+
+[MIT](LICENSE)
