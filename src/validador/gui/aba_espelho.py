@@ -5,7 +5,7 @@ import hashlib
 from collections import OrderedDict
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt
-from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor, QTextDocument
+from PySide6.QtGui import QColor, QPalette, QTextCharFormat, QTextCursor, QTextDocument
 from PySide6.QtWidgets import (QLabel, QSplitter, QTextBrowser, QTextEdit, QToolTip, QVBoxLayout,
                                QWidget)
 
@@ -13,6 +13,7 @@ from ..espelho import html_espelho, montar_espelho, xml_formatado
 
 COR_HOVER = "#ffe9a8"
 COR_ACHADO = "#f8d0d6"
+COR_AVISO = "#d08b00"
 LADOS = ("espelho", "xml")
 _CACHE_MAX = 8
 _MAX_HOVER_GRUPO = 200  # hover em grupo enorme destaca só a própria tag
@@ -28,7 +29,7 @@ class AbaEspelho(QWidget):
         self.aviso = QLabel()
         self.aviso.setTextFormat(Qt.PlainText)
         self.aviso.setWordWrap(True)
-        self.aviso.setStyleSheet("color:#9a6700")
+        self.aviso.setStyleSheet(f"color:{COR_AVISO}")
         self.aviso.hide()
         self.espelho = QTextBrowser()
         self.xml = QTextBrowser()
@@ -44,7 +45,9 @@ class AbaEspelho(QWidget):
         div = QSplitter()
         div.addWidget(self.espelho)
         div.addWidget(self.xml)
-        div.setSizes([600, 600])
+        div.setStretchFactor(0, 3)
+        div.setStretchFactor(1, 2)
+        div.setSizes([600, 400])  # o espelho tem a tabela larga
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(self.aviso)
@@ -79,7 +82,7 @@ class AbaEspelho(QWidget):
         self._pintar()
 
     def _estado(self, conteudo: bytes):
-        chave = hashlib.sha256(conteudo).hexdigest()
+        chave = hashlib.sha256(conteudo).hexdigest() + self._css()
         if chave in self._cache:
             self._cache.move_to_end(chave)
             return self._cache[chave]
@@ -102,9 +105,11 @@ class AbaEspelho(QWidget):
                         if c.chave and c.dica:
                             dicas[c.chave] = c.dica
         docs = {}
+        css = self._css()
         chaves = {"espelho": ch_esp, "xml": ch_xml}
         for lado, html in (("espelho", h_esp), ("xml", h_xml)):
             doc = QTextDocument(self)  # montado fora do widget: muito mais rápido
+            doc.setDefaultStyleSheet(css)
             doc.setHtml(html)
             docs[lado] = doc
         mapa = {lado: self._mapear(docs[lado], chaves[lado]) for lado in LADOS}
@@ -116,6 +121,19 @@ class AbaEspelho(QWidget):
                 if all(b.document() is not d for b in self._browsers.values()):
                     d.deleteLater()
         return estado
+
+    def _css(self) -> str:
+        """Cores do tema atual (claro ou escuro) no lugar de cores fixas no HTML."""
+        p = self.palette()
+        texto = p.color(QPalette.Text).name()
+        fraco = p.color(QPalette.PlaceholderText).name()
+        cab = p.color(QPalette.AlternateBase).name()
+        borda = p.color(QPalette.Mid).name()
+        return (f"a {{ color: {texto}; text-decoration: none; }} "
+                f".rot, .com {{ color: {fraco}; }} "
+                f"th.cab {{ background-color: {cab}; color: {texto}; }} "
+                f"table.itens {{ border-color: {borda}; border-collapse: collapse; }} "
+                f".aviso {{ color: {COR_AVISO}; }}")
 
     @staticmethod
     def _mapear(doc: QTextDocument, chaves: list[str]) -> dict[str, list[tuple[int, int]]]:
@@ -217,6 +235,7 @@ class AbaEspelho(QWidget):
             for alvo, cor in ((self._achado, COR_ACHADO), (self._hover, COR_HOVER)):
                 fmt = QTextCharFormat()
                 fmt.setBackground(QColor(cor))
+                fmt.setForeground(QColor("#000000"))  # contraste no tema claro e no escuro
                 alvos = self._alvos(lado, alvo)
                 if cor == COR_HOVER and len(alvos) > _MAX_HOVER_GRUPO:
                     alvos = [c for c in alvos if c == alvo]

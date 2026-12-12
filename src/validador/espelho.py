@@ -255,7 +255,9 @@ def montar_espelho(conteudo: bytes) -> Espelho | None:
 
 
 # ---------- HTML (sem Qt) ----------
-_LINK = '<a href="k:{i}" style="color:#000;text-decoration:none">{t}</a>'
+_LINK = '<a href="k:{i}">{t}</a>'  # cores vêm da folha de estilo do tema (gui)
+_SEM_QUEBRA = {"Nº", "Código", "NCM", "CFOP", "Un", "Qtd", "Vl. unit.", "Vl. total", "CST/CSOSN",
+               "BC ICMS", "Vl. ICMS", "CST IBS/CBS", "BC IBS/CBS", "Vl. IBS", "Vl. CBS"}
 
 
 class _Indices:
@@ -284,21 +286,26 @@ def html_espelho(esp: Espelho, max_itens: int = MAX_ITENS_ESPELHO) -> tuple[str,
     for b in esp.blocos:
         out.append(f'<p style="margin:8px 0 2px 0"><b>{escape(b.titulo)}</b></p>')
         if b.tabela is not None:
-            out.append('<table border="1" cellspacing="0" cellpadding="3" '
-                       'style="border-color:#bbb;border-collapse:collapse"><tr>')
-            out += [f'<th bgcolor="#eeeeee">{escape(c)}</th>' for c in b.colunas]
+            out.append('<table class="itens" border="1" cellspacing="0" cellpadding="3" '
+                       'width="100%"><tr>')
+            # cabeçalho pode quebrar (colunas ficam do tamanho do valor); a descrição tem
+            # largura mínima fixa para não virar uma letra por linha
+            out += [(f'<th class="cab">{escape(c).replace("/", "/ ")}</th>' if c in _SEM_QUEBRA
+                     else f'<th class="cab" width="220">{escape(c)}</th>') for c in b.colunas]
             out.append("</tr>")
             for linha in b.tabela[:max_itens]:
                 out.append("<tr>" + "".join(
-                    f"<td>{ix.link(c.chave, escape(c.exibido))}</td>" for c in linha) + "</tr>")
+                    f"<td{' style=\"white-space:nowrap\"' if col in _SEM_QUEBRA else ''}>"
+                    f"{ix.link(c.chave, escape(c.exibido))}</td>"
+                    for col, c in zip(b.colunas, linha)) + "</tr>")
             out.append("</table>")
             if len(b.tabela) > max_itens:
-                out.append(f'<p style="color:#9a6700">Mostrando {max_itens} de {len(b.tabela)} '
+                out.append(f'<p class="aviso">Mostrando {max_itens} de {len(b.tabela)} '
                            "itens; os demais estão no XML ao lado.</p>")
         else:
             out.append('<table cellspacing="0" cellpadding="2">')
             for c in b.campos:
-                out.append(f'<tr><td style="color:#555">{escape(c.rotulo)}</td>'
+                out.append(f'<tr><td class="rot" style="white-space:nowrap">{escape(c.rotulo)}</td>'
                            f"<td>{ix.link(c.chave, escape(c.exibido))}</td></tr>")
             out.append("</table>")
     out.append("</body></html>")
@@ -324,7 +331,7 @@ def xml_formatado(conteudo: bytes) -> tuple[str, list[str]]:
     chaves = chaves_elementos(raiz)
     ix = _Indices()
     out: list[str] = []
-    cinza = '<span style="color:#888">{}</span>'
+    cinza = '<span class="com">{}</span>'
 
     def especial(no, nivel: int) -> None:
         texto = escape(etree.tostring(no, encoding="unicode", with_tail=False))

@@ -191,3 +191,17 @@ def test_final_itens_limitados_no_html_com_aviso():
     assert "Mostrando 100 de 250 itens" in h
     assert any(c.endswith("/det[100]/prod/vProd") for c in chaves)
     assert not any("/det[101]/" in c for c in chaves)
+
+
+def test_html_sem_cores_fixas_e_colunas_sem_quebra():
+    import re
+    from validador.espelho import html_espelho, xml_formatado
+    h, _ = html_espelho(montar_espelho(_completa()))
+    hx, _ = xml_formatado(_completa())
+    for html in (h, hx):
+        assert "bgcolor" not in html and not re.search(r"color:\s*#", html)
+    cab = re.findall(r"<th([^>]*)>([^<]*)</th>", h)
+    desc = next(a for a, t in cab if t == "Descrição")
+    assert "nowrap" not in desc and 'width="' in desc
+    assert all('width="' not in a for a, t in cab if t in ("Código", "NCM", "Vl. total"))
+    assert re.search(r'<td style="white-space:nowrap">(<a [^>]*>)?20,00', h)

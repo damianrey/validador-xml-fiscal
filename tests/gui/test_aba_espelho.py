@@ -119,3 +119,25 @@ def test_final_valor_nao_finito_nao_deixa_nota_anterior(qtbot):  # Important 1
     a = _aba(qtbot, montar_nfe(nnf="111"))
     a.mostrar(montar_nfe(nnf="222").replace(b"<vNF>20.00</vNF>", b"<vNF>NaN</vNF>"))
     assert "<nNF>222</nNF>" in a.xml.toPlainText()
+
+
+def test_cores_seguem_a_paleta_e_destaque_tem_texto_escuro(qtbot):
+    from PySide6.QtGui import QColor, QPalette
+    a = AbaEspelho()
+    qtbot.addWidget(a)
+    pal = a.palette()
+    pal.setColor(QPalette.Text, QColor("#e0e0e0"))
+    pal.setColor(QPalette.Base, QColor("#1e1e1e"))
+    a.setPalette(pal)
+    a.mostrar(montar_nfe())
+    for b in (a.espelho, a.xml):
+        assert "#e0e0e0" in b.document().defaultStyleSheet().lower()
+    vnf = _chave(a, "xml", "/ICMSTot/vNF")
+    a.passar_mouse(vnf, origem="xml")
+    sels = a.xml.extraSelections()
+    assert sels and all(s.format.foreground().color().name() == "#000000" for s in sels)
+
+
+def test_espelho_ocupa_mais_largura_que_o_xml(qtbot):
+    a = _aba(qtbot, montar_nfe())
+    assert a.espelho.width() > a.xml.width()
