@@ -78,6 +78,7 @@ Código de saída: `0` sem erros, `1` com algum erro, `2` erro de uso. Cada acha
 
 - **Abrir** arquivo(s) ou pasta (inclui subpastas, configurável) ou **arrastar e soltar** XMLs/pastas na janela. A validação roda em segundo plano, com barra de progresso e botão **Cancelar**; abrir outra pasta cancela o lote anterior.
 - Lista de arquivos à esquerda (✖ erro, ⚠ aviso, ✔ ok); à direita o resumo (tipo, chave, emitente, pacote de schemas, "provável retorno SEFAZ"), a tabela de achados com **filtros** por severidade e camada, e o detalhe com o **trecho do XML** e a linha destacada.
+- Ao abrir, a janela avisa de uma vez o que deu errado na inicialização (preferências ilegíveis, zips que não importaram) e, vazia, explica o que fazer e mostra a situação da base. Arquivos soltos que não são XML nem zip são ignorados com aviso, sem apagar os resultados na tela. Os controles têm nome acessível e ordem de Tab; os estados usam ícones desenhados (não dependem da fonte).
 - **Exportar relatório** em HTML ou PDF (todos os arquivos do lote).
 - **Gerenciar base**: lista os pacotes de schemas, permite desativar um pacote e abrir a pasta `pacotes\`. Arrastar o zip oficial de uma PL para a janela copia para `pacotes\` e importa (pergunta a vigência se o catálogo não a conhece). **Recarregar base** importa zips colocados manualmente.
 
