@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QModelIndex, Qt, QThread
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QDesktopServices, QAction, QDragEnterEvent, QDropEvent
+from PySide6.QtGui import QDesktopServices, QAction, QKeySequence, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
                                QLabel, QListView, QMainWindow, QProgressBar, QPushButton,
                                QMessageBox, QSplitter, QTableView, QTextBrowser, QToolBar, QVBoxLayout,
@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, 
 
 from ..config import Config
 from ..core.achado import Achado, Camada, ResultadoArquivo, Severidade
-from ..lote import listar_xmls
 from ..relatorio import gerar_html, trecho_xml
 from ..versao import VERSAO_APP
 from ..validador import Ambiente, indicador_base
@@ -74,6 +73,14 @@ class JanelaPrincipal(QMainWindow):
         self.acao_base.triggered.connect(self.gerenciar_base)
         self.acao_recarregar.triggered.connect(self.recarregar_base)
         self.acao_sobre.triggered.connect(lambda: DialogoSobre(self.amb, self).exec())
+        self.acao_copiar = QAction("Copiar achado", self)
+        self.acao_copiar.setShortcut(QKeySequence.Copy)
+        self.acao_copiar.triggered.connect(self.copiar_achado)
+        self.addAction(self.acao_copiar)
+        self.chk_recursivo = QCheckBox("Incluir subpastas")
+        self.chk_recursivo.setChecked(self.config.recursivo)
+        self.chk_recursivo.toggled.connect(lambda v: setattr(self.config, "recursivo", v))
+        barra.addWidget(self.chk_recursivo)
         self.rotulo_base = QLabel()
         barra.addSeparator()
         barra.addWidget(self.rotulo_base)
@@ -231,25 +238,23 @@ class JanelaPrincipal(QMainWindow):
             if not caminhos:
                 return
         self._parar_lote()
-        arquivos = listar_xmls(list(caminhos), self.config.recursivo)
         self.modelo_arquivos.limpar()
         self.modelo_achados.definir(None)
         self.cabecalho.setText("")
         self.detalhe.clear()
         self.acao_exportar.setEnabled(False)
-        if not arquivos:
-            self.statusBar().showMessage("Nenhum XML encontrado no que foi selecionado.", 8000)
-            return
         pai = caminhos[0] if caminhos[0].is_dir() else caminhos[0].parent
         self.config.ultima_pasta = str(pai)
         self._gen += 1
         gen = self._gen
-        self.barra_progresso.setRange(0, len(arquivos))
+        self.barra_progresso.setRange(0, 0)  # indeterminada até a listagem terminar
         self.barra_progresso.setValue(0)
         self.barra_progresso.show()
         self.btn_cancelar.show()
         self._lote_ativo = True
-        t = LoteThread(arquivos, self, self._fabrica, self._trabalhadores)
+        t = LoteThread([], self, self._fabrica, self._trabalhadores, list(caminhos),
+                       self.config.recursivo)
+        t.listado.connect(lambda n, g=gen: self._ao_listado(n, g))
         t.resultado.connect(lambda r, g=gen: self._ao_resultado(r, g))
         t.progresso.connect(lambda f, n, g=gen: self._ao_progresso(f, n, g))
         t.concluido.connect(lambda c, g=gen: self._ao_concluido(c, g))
@@ -261,7 +266,7 @@ class JanelaPrincipal(QMainWindow):
         t, self._thread = self._thread, None
         if t is not None:
             t.cancelar()
-            t.wait()
+            t.wait(5000)
             t.deleteLater()
         self._lote_ativo = False
 
@@ -279,6 +284,14 @@ class JanelaPrincipal(QMainWindow):
         QCoreApplication.processEvents()
 
     # ---------- lote ----------
+    def _ao_listado(self, n: int, gen: int) -> None:
+        if gen != self._gen:
+            return
+        if n == 0:
+            self.statusBar().showMessage("Nenhum XML encontrado no que foi selecionado.", 8000)
+        self.barra_progresso.setRange(0, n)
+        self.barra_progresso.setValue(0)
+
     def _ao_resultado(self, res: ResultadoArquivo, gen: int) -> None:
         if gen != self._gen:
             return
@@ -297,7 +310,10 @@ class JanelaPrincipal(QMainWindow):
             return
         self._lote_ativo = False
         self.btn_cancelar.hide()
+        self.barra_progresso.hide()
         n = self.modelo_arquivos.rowCount()
+        if n == 0 and not cancelado:
+            return
         self.acao_exportar.setEnabled(n > 0)
         self.statusBar().showMessage(
             f"Lote cancelado: {n} arquivos validados." if cancelado else f"{n} arquivos validados.",

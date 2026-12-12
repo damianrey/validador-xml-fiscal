@@ -7,22 +7,25 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QThread, Signal
 
-from ..lote import executar_lote
+from ..lote import executar_lote, listar_xmls
 from ..validador import Ambiente
 
 
 class LoteThread(QThread):
     progresso = Signal(int, int)
     resultado = Signal(object)
+    listado = Signal(int)
     concluido = Signal(bool)  # True se foi cancelado
 
     def __init__(self, arquivos: list[Path], parent: QObject | None = None,
                  fabrica_ambiente: Callable[[], Ambiente] | None = None,
-                 trabalhadores: int | None = None) -> None:
+                 trabalhadores: int | None = None, alvos: list[Path] | None = None,
+                 recursivo: bool = True) -> None:
         super().__init__(parent)
         self._arquivos = list(arquivos)
         self._fabrica = fabrica_ambiente
         self._trabalhadores = trabalhadores
+        self._alvos, self._recursivo = alvos, recursivo
         self._cancelar = threading.Event()
 
     def cancelar(self) -> None:
@@ -34,6 +37,9 @@ class LoteThread(QThread):
             self.progresso.emit(feitos, total)
 
         try:
+            if self._alvos is not None:
+                self._arquivos = listar_xmls(self._alvos, self._recursivo)
+                self.listado.emit(len(self._arquivos))
             executar_lote(self._arquivos, cancelar=self._cancelar, ao_concluir=ao_concluir,
                           trabalhadores=self._trabalhadores, fabrica_ambiente=self._fabrica)
         finally:

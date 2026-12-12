@@ -88,6 +88,7 @@ def test_pasta_sem_xml_avisa_na_barra_de_status(qtbot, amb, tmp_path):
     (tmp_path / "x.txt").write_text("x")
     j = _janela(qtbot, amb)
     j.abrir_caminhos([tmp_path])
+    j.aguardar_lote()
     assert "Nenhum XML" in j.statusBar().currentMessage()
     assert j.lista_arquivos.model().rowCount() == 0
 

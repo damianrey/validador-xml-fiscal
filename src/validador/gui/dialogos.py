@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QDate, Qt
 from PySide6.QtWidgets import (QDateEdit, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
-                               QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                               QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ..regras.motor import VERSAO_REGRAS
 from ..validador import Ambiente
@@ -39,6 +39,8 @@ class GerenciarBase(QDialog):
         super().__init__(parent)
         self.amb = amb
         self._abrir_pasta = abrir_pasta
+        self.avisar: Callable[[str], None] = lambda msg: QMessageBox.warning(
+            self, "Validador XML Fiscal", msg)
         self.setWindowTitle("Gerenciar base de schemas")
         self.resize(900, 360)
         lay = QVBoxLayout(self)
@@ -84,8 +86,17 @@ class GerenciarBase(QDialog):
     def _item_mudou(self, item: QTableWidgetItem) -> None:
         if item.column() != 6:
             return
-        pl_id = self.tabela.item(item.row(), 0).text()
-        self.amb.registro.definir_ativo(pl_id, item.checkState() == Qt.Checked)
+        pacote = self.amb.registro.pacotes[item.row()]
+        novo = item.checkState() == Qt.Checked
+        antigo, pacote.ativo = pacote.ativo, novo
+        try:
+            pacote.salvar()
+        except OSError as e:
+            pacote.ativo = antigo
+            self.tabela.blockSignals(True)
+            item.setCheckState(Qt.Checked if antigo else Qt.Unchecked)
+            self.tabela.blockSignals(False)
+            self.avisar(f"Não foi possível gravar a alteração de {pacote.pl_id}: {e}")
 
 
 class DialogoSobre(QDialog):

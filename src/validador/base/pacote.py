@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -31,8 +32,10 @@ class PacoteSchemas:
             "confirmada": self.confirmada, "xsd_raiz": self.xsd_raiz,
             "origem": self.origem, "divergente": self.divergente, "ativo": self.ativo,
         }
-        (self.diretorio / ARQUIVO).write_text(
-            json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+        destino = self.diretorio / ARQUIVO
+        tmp = destino.with_name(ARQUIVO + ".tmp")
+        tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, destino)
 
     @classmethod
     def carregar(cls, diretorio: Path) -> "PacoteSchemas":

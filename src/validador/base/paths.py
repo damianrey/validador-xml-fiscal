@@ -29,7 +29,7 @@ def pasta_embutida() -> Path:
 def _gravavel(pasta: Path) -> bool:
     try:
         pasta.mkdir(parents=True, exist_ok=True)
-        teste = pasta / ".escrita_teste"
+        teste = pasta / f".escrita_teste_{os.getpid()}"
         teste.write_text("x")
         teste.unlink()
         return True

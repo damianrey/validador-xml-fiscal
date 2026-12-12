@@ -95,7 +95,9 @@ def executar_lote(arquivos: list[Path], *, cancelar: threading.Event,
                 except Exception as e:  # noqa: BLE001 — um arquivo nunca derruba o lote
                     registrar(i, _erro(arquivos[i], f"Erro interno: {type(e).__name__}: {e}"))
             if cancelar.is_set():
-                for f in pendentes:
-                    f.cancel()
+                procs = list((getattr(pool, "_processes", None) or {}).values())
+                pool.shutdown(wait=False, cancel_futures=True)
+                for proc in procs:
+                    proc.terminate()  # não espera arquivos gigantes já em andamento
                 break
     return [resultados[i] for i in sorted(resultados)]
