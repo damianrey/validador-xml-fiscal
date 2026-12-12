@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "validador-xml-fiscal"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["lxml>=5", "cryptography>=42"]
+dependencies = ["lxml>=5", "cryptography>=42", "PySide6>=6.7"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "signxml>=5"]
+dev = ["pytest>=8", "signxml>=5", "pytest-qt>=4.4", "pyinstaller>=6"]
 
 [project.scripts]
 validador = "validador.cli:main"

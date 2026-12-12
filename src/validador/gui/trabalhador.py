@@ -1,0 +1,40 @@
+"""Thread que roda o lote fora da thread da interface."""
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QThread, Signal
+
+from ..lote import executar_lote
+from ..validador import Ambiente
+
+
+class LoteThread(QThread):
+    progresso = Signal(int, int)
+    resultado = Signal(object)
+    concluido = Signal(bool)  # True se foi cancelado
+
+    def __init__(self, arquivos: list[Path], parent: QObject | None = None,
+                 fabrica_ambiente: Callable[[], Ambiente] | None = None,
+                 trabalhadores: int | None = None) -> None:
+        super().__init__(parent)
+        self._arquivos = list(arquivos)
+        self._fabrica = fabrica_ambiente
+        self._trabalhadores = trabalhadores
+        self._cancelar = threading.Event()
+
+    def cancelar(self) -> None:
+        self._cancelar.set()
+
+    def run(self) -> None:
+        def ao_concluir(feitos: int, total: int, res) -> None:
+            self.resultado.emit(res)
+            self.progresso.emit(feitos, total)
+
+        try:
+            executar_lote(self._arquivos, cancelar=self._cancelar, ao_concluir=ao_concluir,
+                          trabalhadores=self._trabalhadores, fabrica_ambiente=self._fabrica)
+        finally:
+            self.concluido.emit(self._cancelar.is_set())
