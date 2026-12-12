@@ -33,14 +33,15 @@ def _e(pai, nome, texto=None, **attrs):
 
 def _c14n(el: etree._Element) -> bytes:
     """C14N 1.0 de uma cópia solta: o libxml2 2.11 emite xmlns="" espúrio em subárvores."""
-    return etree.tostring(etree.fromstring(etree.tostring(el)), method="c14n")
+    return etree.tostring(etree.fromstring(etree.tostring(el)), method="c14n", with_comments=False)
 
 
-def assinar_elemento(doc: etree._Element, pki: Pki, algoritmo: str = "sha1") -> str:
+def assinar_elemento(doc: etree._Element, pki: Pki, algoritmo: str = "sha1",
+                     prefixo: str | None = None) -> str:
     """Assina doc (NFe/CTe) in place e devolve o DigestValue (base64)."""
     alg_sig, alg_dig, h_cls, h_lib = ALGOS[algoritmo]
     inf = next(c for c in doc if etree.QName(c).localname in ("infNFe", "infCte"))
-    sig = etree.Element(f"{{{DS}}}Signature", nsmap={None: DS})
+    sig = etree.Element(f"{{{DS}}}Signature", nsmap={prefixo: DS})
     inf.addnext(sig)
     si = _e(sig, "SignedInfo")
     _e(si, "CanonicalizationMethod", Algorithm=C14N)
@@ -62,9 +63,10 @@ def assinar_elemento(doc: etree._Element, pki: Pki, algoritmo: str = "sha1") -> 
     return digest
 
 
-def assinar_xml(xml: bytes, pki: Pki, *, algoritmo: str = "sha1") -> bytes:
+def assinar_xml(xml: bytes, pki: Pki, *, algoritmo: str = "sha1",
+                prefixo: str | None = None) -> bytes:
     raiz = etree.fromstring(xml)
     doc = raiz if etree.QName(raiz).localname in ("NFe", "CTe") else next(
         c for c in raiz.iter() if etree.QName(c).localname in ("NFe", "CTe"))
-    assinar_elemento(doc, pki, algoritmo)
+    assinar_elemento(doc, pki, algoritmo, prefixo)
     return b'<?xml version="1.0" encoding="UTF-8"?>' + etree.tostring(raiz)
