@@ -188,3 +188,57 @@ def test_barra_de_progresso_some_ao_concluir(qtbot, amb, tmp_path):
     j.abrir_caminhos([tmp_path / "a.xml"])
     j.aguardar_lote()
     assert not j.barra_progresso.isVisible()
+
+
+def test_final_zip_de_pl_embutido_diz_que_ja_esta_na_base(qtbot, tmp_path):  # Important 1
+    from datetime import date
+
+    from tests.base.test_tabelas import PASTA
+    from validador.base.pacote import PacoteSchemas
+    from validador.base.registro import RegistroBase
+    from validador.base.tabelas import Tabelas
+    from validador.validador import Ambiente
+    emb = tmp_path / "emb"
+    (emb / "PL_EMB").mkdir(parents=True)
+    PacoteSchemas("PL_EMB", "nfe", "4.00", emb / "PL_EMB", date(2026, 1, 1), None, True,
+                  {}, "embutida").salvar()
+    dados = tmp_path / "d"
+    (dados / "pacotes").mkdir(parents=True)
+    (dados / "base").mkdir()
+    amb = Ambiente(RegistroBase([emb, dados / "base"]), Tabelas(PASTA), dados=dados, catalogo=[])
+    j = _janela(qtbot, amb)
+    j.perguntar_vigencia = lambda nome: None  # nunca deve abrir diálogo modal no teste
+    j.abrir_caminhos([_zip_ok(tmp_path, "PL_EMB.zip")])
+    assert len(j.avisos) == 1 and "PL_EMB" in j.avisos[0] and "já está na base" in j.avisos[0]
+    assert list((dados / "pacotes").iterdir()) == [] and list((dados / "base").iterdir()) == []
+
+
+def test_final_estado_vazio_volta_apos_cancelar_sem_resultados(qtbot, amb, tmp_path, monkeypatch):  # Important 2
+    import time
+
+    from tests.fabrica import montar_nfe
+    from validador import lote
+    real = lote.validar_arquivo
+    monkeypatch.setattr(lote, "validar_arquivo", lambda c, a: (time.sleep(0.3), real(c, a))[1])
+    for i in range(5):
+        (tmp_path / f"a{i}.xml").write_bytes(montar_nfe(nnf=str(100 + i)))
+    j = _janela(qtbot, amb)
+    j.abrir_caminhos([tmp_path])
+    j.cancelar_lote()
+    j.aguardar_lote()
+    if j.lista_arquivos.model().rowCount() == 0:
+        assert "Abrir arquivo" in j.cabecalho.text()
+
+
+def test_final_texto_acessivel_de_estado_e_severidade(qtbot):  # Important 3 (acessibilidade)
+    from validador.core.achado import Achado, Camada, ResultadoArquivo, Severidade
+    from validador.gui.modelos import ModeloAchados, ModeloArquivos
+    from PySide6.QtCore import Qt
+    r = ResultadoArquivo(Path("C:/x/ruim.xml"), [Achado(Severidade.ERRO, Camada.XSD, "m", "f")],
+                         tipo="NFE")
+    m = ModeloArquivos()
+    m.adicionar(r)
+    assert "erro" in m.data(m.index(0), Qt.AccessibleTextRole).lower()
+    a = ModeloAchados()
+    a.definir(r)
+    assert a.data(a.index(0, 0), Qt.AccessibleTextRole) == "ERRO"

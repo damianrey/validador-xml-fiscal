@@ -274,7 +274,8 @@ class JanelaPrincipal(QMainWindow):
         msgs: list[str] = []
         for z in zips:
             destino = pacotes / z.name
-            if (self.amb.dados / "base" / z.stem).exists():
+            if (self.amb.dados / "base" / z.stem).exists() or any(
+                    p.pl_id == z.stem for p in self.amb.registro.pacotes):
                 msgs.append(f"{z.stem} já está na base; {z.name} não foi importado de novo.")
                 continue
             if destino.exists():
@@ -381,8 +382,10 @@ class JanelaPrincipal(QMainWindow):
         self.btn_cancelar.hide()
         self.barra_progresso.hide()
         n = self.modelo_arquivos.rowCount()
-        if n == 0 and not cancelado:
-            return
+        if n == 0:
+            self.cabecalho.setText(self.texto_estado_vazio())
+            if not cancelado:
+                return
         self.acao_exportar.setEnabled(n > 0)
         self._rotular_exportar()
         self.statusBar().showMessage(

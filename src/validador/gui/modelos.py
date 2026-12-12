@@ -35,6 +35,10 @@ class ModeloArquivos(QAbstractListModel):
             return res.caminho.name + (f"  {n}" if n else "")
         if role == Qt.DecorationRole:
             return icone_estado(res)
+        if role == Qt.AccessibleTextRole:
+            estado = ("com erros" if res.tem_erro
+                      else "com avisos" if res.contagem[Severidade.AVISO] else "sem problemas")
+            return f"{res.caminho.name}, {estado}"
         if role == Qt.ToolTipRole:
             return str(res.caminho)
         return None
@@ -81,7 +85,7 @@ class ModeloAchados(QAbstractTableModel):
             return ("", str(a.camada), a.codigo_rejeicao or "", a.mensagem)[index.column()]
         if index.column() == 0 and role == Qt.DecorationRole:
             return icone_severidade(a.severidade)
-        if index.column() == 0 and role == Qt.ToolTipRole:
+        if index.column() == 0 and role in (Qt.ToolTipRole, Qt.AccessibleTextRole):
             return str(a.severidade)
         if role == Qt.ForegroundRole and index.column() == 0:
             from PySide6.QtGui import QColor
