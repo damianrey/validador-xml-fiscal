@@ -87,3 +87,47 @@ def test_indicador_de_perda_x_grupos_1333_a_1337():
     assert codigos(rodar(_perda("<indRefPerda>1</indRefPerda>", IB.replace("410030", "410029")), PR)) == ["1334"]
     assert codigos(rodar(_perda("<indRefPerda>2</indRefPerda>", IB), PR)) == ["1335", "1336"]
     assert codigos(rodar(_perda("<indRefPerda>1</indRefPerda>", ICMS), PR)) == ["1333", "1337"]
+
+
+def _antecip(*chaves: str, cab: bool = False, modelo: str = "55") -> bytes:
+    refs = "".join(f"<gRefNFe><refNFe>{c}</refNFe></gRefNFe>" for c in chaves)
+    x = com(montar_nfe(modelo=modelo), ("</det>", f"<gPagAntecipado>{refs}</gPagAntecipado></det>"))
+    return com(x, ("</ide>", "<gPagAntecipado><refNFe>" + _chave() + "</refNFe></gPagAntecipado></ide>")) if cab else x
+
+
+def test_nota_de_antecipacao_1338_a_1342_e_1146():
+    PA = "NFE-RTC-REF-ANTECIPACAO"
+    assert rodar(_antecip(_chave()), PA) == []
+    assert codigos(rodar(_antecip(_chave(), cab=True), PA)) == ["1338"]
+    assert codigos(rodar(_antecip(_chave(), _chave()), PA)) == ["1339"]
+    assert codigos(rodar(_antecip("123"), PA)) == ["1340"]
+    assert codigos(rodar(_antecip(_chave().replace("2606", "2606", 1)[:20] + "65" + _chave()[22:43] + str(dv_chave(_chave()[:20] + "65" + _chave()[22:43]))), PA)) == ["1341"]
+    assert codigos(rodar(_antecip(_chave(), modelo="65"), PA)) == ["1146"]
+
+
+def _gov(tp: str, *chaves: str) -> bytes:
+    refs = "".join(f"<refDFeAnt>{c}</refDFeAnt>" for c in chaves)
+    return com(montar_nfe(), ("</ide>", f"<gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>0</pRedutor><tpOperGov>{tp}</tpOperGov>{refs}</gCompraGov></ide>"))
+
+
+def test_compra_governamental_presenca_da_chave_1195_a_1199():
+    G = "NFE-RTC-COMPRA-GOV-REF"
+    assert codigos(rodar(_gov("1", _chave()), G)) == ["1195"]
+    assert codigos(rodar(_gov("4", _chave()), G)) == ["1199"]
+    assert codigos(rodar(_gov("2"), G)) == ["1196"]
+    assert codigos(rodar(_gov("2", _chave(), _chave(n="000000002")), G)) == ["1197"]
+    assert codigos(rodar(_gov("3"), G)) == ["1198"]
+    assert rodar(_gov("3", _chave()), G) == []
+
+
+def test_compra_governamental_validacao_da_chave_1203_a_1213():
+    G = "NFE-RTC-COMPRA-GOV-REF"
+    assert codigos(rodar(_gov("3", "123"), G)) == ["1203"]
+    ruim_dv = _chave()[:43] + str((int(_chave()[43]) + 1) % 10)
+    assert codigos(rodar(_gov("3", ruim_dv), G)) == ["1204"]
+    mod65 = _chave()[:20] + "65" + _chave()[22:43]
+    assert codigos(rodar(_gov("3", mod65 + str(dv_chave(mod65))), G)) == ["1209"]
+    zero = _chave()[:25] + "000000000" + _chave()[34:43]
+    assert codigos(rodar(_gov("3", zero + str(dv_chave(zero))), G)) == ["1210"]
+    sem_cnpj = _chave(cnpj="11222333000182")
+    assert codigos(rodar(_gov("3", sem_cnpj), G)) == ["1208"]
