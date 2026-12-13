@@ -83,3 +83,12 @@ def test_nfce_382_383_740():
     sn = com(com(nfce, ("<imposto/>", "<imposto><ICMS><ICMSSN101><orig>0</orig><CSOSN>101</CSOSN><pCredSN>1</pCredSN>"
                                       "<vCredICMSSN>0.2</vCredICMSSN></ICMSSN101></ICMS></imposto>")), ("<CRT>3</CRT>", "<CRT>1</CRT>"))
     assert "383" in codigos(rodar(sn, ICMS))
+
+
+def test_nfce_cst_indevido_766():
+    from tests.fabrica import montar_nfe
+    x = montar_nfe(modelo="65")
+    x = com(x, ("<imposto/>", "<imposto><ICMS><ICMS10><orig>0</orig><CST>10</CST></ICMS10></ICMS></imposto>"))
+    assert "766" in codigos(rodar(x, "NFE-ICMS-NFCE"))
+    ok = com(montar_nfe(modelo="65"), ("<imposto/>", "<imposto><ICMS><ICMS40><orig>0</orig><CST>40</CST></ICMS40></ICMS></imposto>"))
+    assert "766" not in codigos(rodar(ok, "NFE-ICMS-NFCE"))

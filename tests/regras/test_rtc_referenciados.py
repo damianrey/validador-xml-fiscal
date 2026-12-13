@@ -55,7 +55,7 @@ def test_chaves_1326_1328_1329_1072_1130():
 
 def test_perda_exige_ind_ref_perda_1327():
     perda = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>7</tpNFDebito>"),
-                ("<imposto/>", "<imposto><IBSCBS><gEstornoCred><vIBS>1</vIBS></gEstornoCred></IBSCBS></imposto>"))
+                ("<imposto/>", "<imposto><IBSCBS><gEstornoCred><vIBSEstCred>1</vIBSEstCred></gEstornoCred></IBSCBS></imposto>"))
     x = _item(perda, _chave())
     assert codigos(rodar(x, "NFE-RTC-REF-CHAVE")) == ["1327"]
     ok = com(x, ("<chaveAcesso>", "<chaveAcesso>"), ("</chaveAcesso></DFeReferenciado>", "</chaveAcesso><indRefPerda>1</indRefPerda></DFeReferenciado>"))

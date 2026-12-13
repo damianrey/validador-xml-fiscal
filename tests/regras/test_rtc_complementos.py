@@ -1,0 +1,43 @@
+from tests.fabrica import montar_nfe
+from tests.regras.util import codigos, com, rodar
+
+D27 = "2027-02-10T10:00:00-03:00"
+
+
+def _com_prod(x: bytes, extra: str) -> bytes:
+    return com(x, ("</CFOP>", "</CFOP>" + extra))
+
+
+def test_valor_liquido_1279_1282_1283():
+    ok = _com_prod(montar_nfe(dh_emi=D27), "<qCom>2.0000</qCom><vUnComLiq>9.0000</vUnComLiq><vProdLiq>18.00</vProdLiq>")
+    ok = com(ok, ("</total>", "<vProdLiqTot>18.00</vProdLiqTot></total>"))
+    assert rodar(ok, "NFE-RTC-VLIQ") == []
+    ruim = com(ok, ("<vProdLiq>18.00</vProdLiq>", "<vProdLiq>17.00</vProdLiq>"))
+    assert codigos(rodar(ruim, "NFE-RTC-VLIQ")) == ["1279", "1283"]
+    sem_total = _com_prod(montar_nfe(dh_emi=D27), "<vProdLiq>18.00</vProdLiq>")
+    assert codigos(rodar(sem_total, "NFE-RTC-VLIQ")) == ["1282"]
+
+
+def test_total_de_estorno_1176_1177():
+    x = com(montar_nfe(dh_emi=D27), ("<imposto/>", "<imposto><IBSCBS><gEstornoCred><vIBSEstCred>5.00</vIBSEstCred>"
+                                     "<vCBSEstCred>3.00</vCBSEstCred></gEstornoCred></IBSCBS></imposto>"),
+            ("</total>", "<IBSCBSTot><gEstornoCred><vIBSEstCred>5.00</vIBSEstCred><vCBSEstCred>3.00</vCBSEstCred></gEstornoCred></IBSCBSTot></total>"))
+    assert rodar(x, "NFE-RTC-ESTORNO-TOTAL") == []
+    ruim = com(x, ("<vIBSEstCred>5.00</vIBSEstCred><vCBSEstCred>3.00</vCBSEstCred></gEstornoCred></IBSCBSTot>",
+                   "<vIBSEstCred>9.00</vIBSEstCred><vCBSEstCred>1.00</vCBSEstCred></gEstornoCred></IBSCBSTot>"))
+    assert codigos(rodar(ruim, "NFE-RTC-ESTORNO-TOTAL")) == ["1176", "1177"]
+
+
+def test_grupos_proibidos_na_nfce_1006_1280():
+    x = montar_nfe(dh_emi=D27, modelo="65")
+    x = com(x, ("</ide>", "<gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>0</pRedutor></gCompraGov></ide>"),
+            ("<imposto/>", "<imposto><ICMS><ICMSPrevistoPagtoAntecip/></ICMS></imposto>"))
+    assert codigos(rodar(x, "NFE-RTC-NFCE-GRUPOS")) == ["1006", "1280"]
+
+
+def test_tipo_de_credito_presumido_zfm_repetido_1136():
+    item = "<imposto><IBSCBS><gCredPresIBSZFM><tpCredPresIBSZFM>1</tpCredPresIBSZFM></gCredPresIBSZFM></IBSCBS></imposto>"
+    x = montar_nfe(dh_emi=D27, itens=((1, 1, 1, "5102"), (1, 1, 1, "5102")))
+    x = x.replace(b"<imposto/>", item.encode())
+    assert codigos(rodar(x, "NFE-RTC-ZFM-TIPO")) == ["1136"]
+    assert rodar(x.replace(b"<tpCredPresIBSZFM>1</tpCredPresIBSZFM></gCredPresIBSZFM></IBSCBS></imposto></det><det", b"<tpCredPresIBSZFM>2</tpCredPresIBSZFM></gCredPresIBSZFM></IBSCBS></imposto></det><det"), "NFE-RTC-ZFM-TIPO") == []

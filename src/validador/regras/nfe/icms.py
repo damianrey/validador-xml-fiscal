@@ -187,7 +187,7 @@ def icms_uf_destino(ctx: ContextoRegra):
 
 
 # --- NFC-e --------------------------------------------------------------------------------------
-@regra(id="NFE-ICMS-NFCE", codigo_rejeicao=None, codigos=("381", "382", "383", "385", "386", "740", "741", "807"),
+@regra(id="NFE-ICMS-NFCE", codigo_rejeicao=None, codigos=("381", "382", "383", "385", "386", "740", "741", "766", "807"),
        documentos=_DOCS, modelos=_65, vigencia=_VIG, ordem=738,
        fonte="MOC 7.0 Anexo I N12-30..N12a-40, NA01-10 (NT 2015.002/2015.003)")
 def icms_nfce(ctx: ContextoRegra):
@@ -206,6 +206,8 @@ def icms_nfce(ctx: ContextoRegra):
             yield ctx.achado_rejeicao("386", g, nItem=n)
         if csosn == "500" and cfop not in _CFOP_NFCE_ST:
             yield ctx.achado_rejeicao("386", g, nItem=n)
+        if cst is not None and cst not in ("00", "20", "40", "41", "60", "90"):  # 90 aceito (critério da UF, N12-30)
+            yield ctx.achado_rejeicao("766", g, nItem=n)
         if csosn is not None and csosn not in ("102", "103", "300", "400", "500", "900"):
             yield ctx.achado_rejeicao("383", g, nItem=n)  # 900 aceito (critério da UF, MOC N12a-20)
         if nome == "ICMSST":

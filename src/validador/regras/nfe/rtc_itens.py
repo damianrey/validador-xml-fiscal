@@ -61,7 +61,7 @@ def valores_ajuste_estorno(ctx: ContextoRegra):
                 yield ctx.achado_rejeicao("1171", aj, nItem=n)
         est = ib.find("{*}gEstornoCred")
         if est is not None and not perda:
-            vibs, vcbs = _d(est, "{*}vIBS"), _d(est, "{*}vCBS")
+            vibs, vcbs = _d(est, "{*}vIBSEstCred"), _d(est, "{*}vCBSEstCred")
             if not ((vibs or Decimal(0)) > 0 or (vcbs or Decimal(0)) > 0):
                 yield ctx.achado_rejeicao("1174", est, nItem=n)
 
