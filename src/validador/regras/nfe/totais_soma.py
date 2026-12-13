@@ -86,14 +86,14 @@ def _conferir(ctx: ContextoRegra, bloco: str, tabela):
                                       detalhe=f"{tag}={informado}, soma dos itens {esperado}")
 
 
-@regra(id="NFE-TOT-SOMA-ICMSTOT", codigo_rejeicao=None, codigos=tuple(t[0] for t in _ICMSTOT),
+@regra(id="NFE-SOMA-ICMSTOT", codigo_rejeicao=None, codigos=tuple(t[0] for t in _ICMSTOT),
        documentos={"nfe"}, modelos={55, 65}, vigencia=_VIG, ordem=700,
        fonte="MOC 7.0 Anexo I – totais W03..W16a (soma dos itens)")
 def soma_icmstot(ctx: ContextoRegra):
     yield from _conferir(ctx, "ICMSTot", _ICMSTOT)
 
 
-@regra(id="NFE-TOT-SOMA-ISSQNTOT", codigo_rejeicao=None, codigos=tuple(t[0] for t in _ISSQNTOT),
+@regra(id="NFE-SOMA-ISSQNTOT", codigo_rejeicao=None, codigos=tuple(t[0] for t in _ISSQNTOT),
        documentos={"nfe"}, modelos={55, 65}, vigencia=_VIG, ordem=701,
        fonte="MOC 7.0 Anexo I – totais W18..W22f (soma dos itens ISSQN)")
 def soma_issqntot(ctx: ContextoRegra):

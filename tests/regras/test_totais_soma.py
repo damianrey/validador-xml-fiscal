@@ -1,7 +1,7 @@
 from tests.fabrica import montar_nfe
 from tests.regras.util import codigos, com, rodar
 
-SOMA = "NFE-TOT-SOMA"
+SOMA = "NFE-SOMA"
 
 
 def _icms(vbc="100.00", vicms="18.00", imp_extra=""):
