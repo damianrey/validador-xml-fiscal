@@ -7,7 +7,7 @@ from collections import OrderedDict
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QColor, QPalette, QTextCharFormat, QTextCursor, QTextDocument
-from PySide6.QtWidgets import (QLabel, QSplitter, QStackedWidget, QTextBrowser, QTextEdit,
+from PySide6.QtWidgets import (QHBoxLayout, QLabel, QPushButton, QSplitter, QStackedWidget, QTextBrowser, QTextEdit,
                                QToolTip, QVBoxLayout, QWidget)
 
 from ..danfe.modelo import montar_danfe
@@ -71,9 +71,19 @@ class AbaEspelho(QWidget):
         div.setStretchFactor(0, 3)
         div.setStretchFactor(1, 2)
         div.setSizes([600, 400])  # o espelho tem a tabela larga
+        self.btn_limpar = QPushButton()
+        self.btn_limpar.setToolTip("Solta todos os destaques fixados (Esc)")
+        self.btn_limpar.clicked.connect(self.limpar_fixos)
+        self.btn_limpar.setAccessibleName("Limpar fixações")
+        self.btn_limpar.hide()
+        linha = QHBoxLayout()
+        linha.addWidget(self.aviso, 1)
+        linha.addWidget(self.btn_limpar)
+        for w in (self.danfe, self.xml, self.espelho):
+            w.installEventFilter(self)  # Esc solta todas as fixações
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.addWidget(self.aviso)
+        lay.addLayout(linha)
         lay.addWidget(div, 1)
         self._chaves: dict[str, list[str]] = {"espelho": [], "xml": []}
         self._mapa: dict[str, dict[str, list[tuple[int, int]]]] = {"espelho": {}, "xml": {}}
@@ -82,7 +92,7 @@ class AbaEspelho(QWidget):
         self._ordenadas: dict[str, list[str]] = {}
         self.modo = "danfe"
         self._hover: str | None = None
-        self._fixo: str | None = None
+        self._fixos: list[str] = []
         self._achado: str | None = None
         self._cache: OrderedDict = OrderedDict()
 
@@ -92,7 +102,9 @@ class AbaEspelho(QWidget):
         self.aviso.setVisible(bool(texto))
 
     def mostrar(self, conteudo: bytes | None, mensagem: str = "") -> None:
-        self._hover = self._achado = self._fixo = None
+        self._hover = self._achado = None
+        self._fixos = []
+        self._atualizar_botao()
         estado = self._estado(conteudo) if conteudo else None
         if estado is None:
             for b in self._browsers.values():
@@ -238,8 +250,17 @@ class AbaEspelho(QWidget):
         return ("danfe", "xml") if self.modo == "danfe" else ("espelho", "xml")
 
     def destaques(self, lado: str, tipo: str) -> set[str]:
-        alvo = {"hover": self._hover, "achado": self._achado, "fixo": self._fixo}[tipo]
-        return set(self._alvos(lado, alvo))
+        if tipo == "fixo":
+            return set(self._alvos_fixos(lado))
+        return set(self._alvos(lado, self._hover if tipo == "hover" else self._achado))
+
+    def _alvos_fixos(self, lado: str) -> list[str]:
+        """União dos alvos de todas as fixações (grupo enorme: só a própria tag)."""
+        out: list[str] = []
+        for f in self._fixos:
+            alvos = self._alvos(lado, f)
+            out += [c for c in alvos if c == f] if len(alvos) > _MAX_HOVER_GRUPO else alvos
+        return out
 
     def tooltip_para(self, lado: str, chave: str) -> str:
         if lado == "danfe":
@@ -262,13 +283,31 @@ class AbaEspelho(QWidget):
                     self._rolar_ate(lado, chave)
 
     def alternar_fixo(self, chave: str | None, origem: str | None = None) -> None:
-        """Clique num campo/grupo fixa o destaque; no mesmo de novo (ou no vazio) solta."""
-        self._fixo = None if chave is None or chave == self._fixo else chave
+        """Clique num campo/grupo fixa o destaque (várias fixações); no mesmo de novo solta só ele.
+        Clique em área vazia não solta nada (Esc ou o botão soltam todas)."""
+        if chave is None:
+            return
+        if chave in self._fixos:
+            self._fixos.remove(chave)
+            novo = None
+        else:
+            self._fixos.append(chave)
+            novo = chave
+        self._atualizar_botao()
         self._pintar()
-        if self._fixo:
+        if novo:
             for lado in self._lados_ativos():
-                if lado != origem and len(self._alvos(lado, self._fixo)) <= _MAX_HOVER_GRUPO:
-                    self._rolar_ate(lado, self._fixo)
+                if lado != origem and len(self._alvos(lado, novo)) <= _MAX_HOVER_GRUPO:
+                    self._rolar_ate(lado, novo)
+
+    def limpar_fixos(self) -> None:
+        self._fixos = []
+        self._atualizar_botao()
+        self._pintar()
+
+    def _atualizar_botao(self) -> None:
+        self.btn_limpar.setText(f"Limpar fixações ({len(self._fixos)})")
+        self.btn_limpar.setVisible(bool(self._fixos))
 
     def destacar_achado(self, xpath: str | None) -> str:
         self._achado = None
@@ -309,12 +348,13 @@ class AbaEspelho(QWidget):
         texto = QColor(nome_texto)
         for lado, b in self._browsers.items():
             sels = []
-            for alvo, cor, limitar in ((self._fixo, cor_fixo, True), (self._achado, cor_achado, False),
+            for alvo, cor, limitar in ((None, cor_fixo, False), (self._achado, cor_achado, False),
                                        (self._hover, cor_hover, True)):
                 fmt = QTextCharFormat()
                 fmt.setBackground(QColor(cor))
                 fmt.setForeground(texto)  # a cor do tema, com fundo escolhido para contrastar
-                alvos = self._alvos(lado, alvo)
+                alvos = self._alvos_fixos(lado) if alvo is None and cor == cor_fixo \
+                    else self._alvos(lado, alvo)
                 if limitar and len(alvos) > _MAX_HOVER_GRUPO:
                     alvos = [c for c in alvos if c == alvo]
                 for c in alvos:
@@ -330,13 +370,15 @@ class AbaEspelho(QWidget):
         hover = self._alvos("danfe", self._hover)
         if len(hover) > _MAX_HOVER_GRUPO:
             hover = [c for c in hover if c == self._hover]
-        fixo = self._alvos("danfe", self._fixo)
-        if len(fixo) > _MAX_HOVER_GRUPO:
-            fixo = [c for c in fixo if c == self._fixo]
-        self.danfe.set_destaques(set(hover), set(self._alvos("danfe", self._achado)), set(fixo))
+        self.danfe.set_destaques(set(hover), set(self._alvos("danfe", self._achado)),
+                                 set(self._alvos_fixos("danfe")))
 
     # ---------- mouse ----------
     def eventFilter(self, obj: QObject, ev: QEvent) -> bool:
+        if ev.type() == QEvent.KeyPress and ev.key() == Qt.Key_Escape and \
+                obj in (self.danfe, self.xml, self.espelho):
+            self.limpar_fixos()
+            return False
         lado = obj.property("lado") if hasattr(obj, "property") else None
         if lado in LADOS:
             if ev.type() == QEvent.MouseMove:

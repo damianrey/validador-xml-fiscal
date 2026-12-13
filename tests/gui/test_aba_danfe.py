@@ -199,15 +199,20 @@ def test_fixar_destaque_por_clique_nos_dois_lados(qtbot):
     assert chave in a.destaques("xml", "fixo")
     px, py = round((167.5 + 2) * 4), round((136.3 + 7) * 4)
     assert a.danfe.pagina_para_imagem(0).pixelColor(px, py) == QColor("#bcd9ff")
-    # novo clique no mesmo campo desafixa; clique em outro troca
+    # novo clique no mesmo campo desafixa; cliques em outros acumulam (fixações múltiplas)
     a.danfe.clicado.emit(chave)
     assert not a.destaques("xml", "fixo")
     outra = montar_danfe(dados).campos["w_prod"].chave
     a.danfe.clicado.emit(chave)
     a.danfe.clicado.emit(outra)
+    assert a.destaques("xml", "fixo") == {chave, outra}
+    assert a.destaques("danfe", "fixo") == {chave, outra}
+    a.danfe.clicado.emit(None)  # clique em área vazia não solta nada
+    assert a.destaques("xml", "fixo") == {chave, outra}
+    a.danfe.clicado.emit(chave)  # desafixa só esse
     assert a.destaques("xml", "fixo") == {outra}
-    a.danfe.clicado.emit(None)  # clique em área vazia solta
-    assert not a.destaques("xml", "fixo")
+    a.limpar_fixos()
+    assert not a.destaques("xml", "fixo") and not a.destaques("danfe", "fixo")
     # clique no XML (grupo) fixa o grupo inteiro
     from PySide6.QtGui import QTextCursor
     total = next(c for c in a._mapa["xml"] if c.endswith("/infNFe/total"))
@@ -218,8 +223,9 @@ def test_fixar_destaque_por_clique_nos_dois_lados(qtbot):
     ponto = a.xml.cursorRect(cur).center()
     QTest.mouseClick(a.xml.viewport(), Qt.LeftButton, pos=ponto)
     assert total in a.destaques("xml", "fixo") and chave in a.destaques("danfe", "fixo")
+    assert a.btn_limpar.isVisibleTo(a) and "(1)" in a.btn_limpar.text()  # o grupo clicado, 1 fixação
     a.mostrar(_completa())
-    assert not a.destaques("xml", "fixo")  # nova nota solta o destaque fixo
+    assert not a.destaques("xml", "fixo") and not a.btn_limpar.isVisibleTo(a)  # nova nota solta tudo
 
 
 def test_trecho_do_detalhe_legivel_no_tema_escuro(qtbot, amb, tmp_path):
@@ -249,3 +255,25 @@ def test_trecho_do_detalhe_usa_a_fonte_do_programa(qtbot, amb, tmp_path):
     qtbot.addWidget(j)
     html = j._html_trecho(f, 1)
     assert "<tt>" not in html and "monospace" not in html.lower() and "white-space:pre" in html
+
+
+def test_varias_fixacoes_botao_limpar_e_esc(qtbot):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    dados = _completa()
+    a = _aba(qtbot, dados)
+    m = montar_danfe(dados)
+    c1, c2, c3 = (m.campos[k].chave for k in ("w_nf", "w_prod", "emit_nome"))
+    for c in (c1, c2, c3):
+        a.alternar_fixo(c, origem="xml")
+    assert a.destaques("danfe", "fixo") == {c1, c2, c3}
+    assert a.btn_limpar.isVisibleTo(a) and "(3)" in a.btn_limpar.text()
+    px, py = round((167.5 + 2) * 4), round((136.3 + 7) * 4)
+    assert a.danfe.pagina_para_imagem(0).pixelColor(px, py) == QColor("#bcd9ff")
+    a.btn_limpar.click()
+    assert not a.destaques("danfe", "fixo") and not a.btn_limpar.isVisibleTo(a)
+    a.alternar_fixo(c1)
+    a.alternar_fixo(c2)
+    a.danfe.setFocus()
+    QTest.keyClick(a.danfe, Qt.Key_Escape)
+    assert not a.destaques("xml", "fixo")
