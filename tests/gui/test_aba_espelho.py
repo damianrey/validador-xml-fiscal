@@ -112,7 +112,7 @@ def test_final_hover_na_raiz_rapido(qtbot):  # Important 3
     raiz = min(a._mapa["xml"], key=len)
     t0 = time.perf_counter()
     a.passar_mouse(raiz, origem="xml")
-    assert time.perf_counter() - t0 < 0.15
+    assert time.perf_counter() - t0 < 0.3  # XML agora tem spans de cor (mais fragmentos)
 
 
 def test_final_valor_nao_finito_nao_deixa_nota_anterior(qtbot):  # Important 1

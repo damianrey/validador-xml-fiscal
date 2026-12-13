@@ -155,3 +155,32 @@ def test_xml_usa_a_fonte_do_programa(qtbot):
     from validador.espelho import xml_formatado
     html, _ = xml_formatado(_completa())
     assert "<pre" not in html and "Consolas" not in html and "monospace" not in html
+
+
+def test_xml_com_cores_diferentes_para_tags_e_valores(qtbot):
+    for texto, base in (("#e8e8e8", "#1e1e1e"), ("#202020", "#ffffff")):
+        from PySide6.QtGui import QPalette
+        from PySide6.QtWidgets import QApplication
+        pal = QPalette(QApplication.palette())
+        pal.setColor(QPalette.Text, QColor(texto))
+        pal.setColor(QPalette.Base, QColor(base))
+        a = AbaEspelho()
+        qtbot.addWidget(a)
+        a.setPalette(pal)
+        a.mostrar(_completa())
+        bloco = a.xml.document().begin()
+        cores = None
+        while bloco.isValid():
+            if "<vNF>" in bloco.text():
+                it, cores = bloco.begin(), []
+                while not it.atEnd():
+                    if it.fragment().text().strip():
+                        cores.append(it.fragment().charFormat().foreground().color().name())
+                    it += 1
+                break
+            bloco = bloco.next()
+        assert cores and len(set(cores)) >= 2  # tag e valor em cores diferentes
+        tag, valor = cores[0], cores[1]
+        assert tag != valor
+        for cor in (tag, valor):
+            assert _contraste(QColor(cor), QColor(base)) >= 3.0, (cor, base)

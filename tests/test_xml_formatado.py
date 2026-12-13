@@ -53,3 +53,13 @@ def test_xml_hostil_escapado():
 
 def test_ilegivel():
     assert xml_formatado(b"<a") == ("", [])
+
+
+def test_classes_de_cor_para_tags_atributos_e_valores():
+    h, _ = xml_formatado(montar_nfe())
+    for classe in ("tg", "at", "av", "vl"):
+        assert f'class="{classe}"' in h
+    assert '<span class="vl">20.00</span>' in h
+    assert ('<span class="tg">&lt;vNF</span><span class="tg">&gt;</span>'
+            '<span class="vl">20.00</span>') in h
+    assert visivel(h).count("<vNF>20.00</vNF>") == 1  # o texto visível não muda

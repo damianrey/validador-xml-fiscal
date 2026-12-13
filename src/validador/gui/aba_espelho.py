@@ -163,7 +163,12 @@ class AbaEspelho(QWidget):
         fraco = p.color(QPalette.PlaceholderText).name()
         cab = p.color(QPalette.AlternateBase).name()
         borda = p.color(QPalette.Mid).name()
+        escuro = p.color(QPalette.Text).lightness() > 128
+        tg, at, av, vl = (("#569cd6", "#9cdcfe", "#ce9178", "#b5cea8") if escuro
+                          else ("#800000", "#c50f1f", "#0000ff", "#1a6b1a"))
         return (f"a {{ color: {texto}; text-decoration: none; }} "
+                f".tg {{ color: {tg}; }} .at {{ color: {at}; }} .av {{ color: {av}; }} "
+                f".vl {{ color: {vl}; }} "
                 f".rot, .com {{ color: {fraco}; }} "
                 f"th.cab {{ background-color: {cab}; color: {texto}; }} "
                 f"table.itens {{ border-color: {borda}; border-collapse: collapse; }} "

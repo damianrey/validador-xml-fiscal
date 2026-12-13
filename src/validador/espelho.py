@@ -283,12 +283,21 @@ def html_espelho(esp: Espelho, max_itens: int = MAX_ITENS_ESPELHO) -> tuple[str,
 def _abre(el, nsmap_pai) -> str:
     nome = etree.QName(el).localname
     attrs = []
+
+    def attr(nome_attr: str, valor: str) -> str:
+        return (f'<span class="at"> {nome_attr}</span><span class="tg">=</span>'
+                f'<span class="av">"{valor}"</span>')
+
     for p, uri in el.nsmap.items():
         if nsmap_pai.get(p) != uri:
-            attrs.append(f' xmlns{":" + p if p else ""}="{escape(uri)}"')
+            attrs.append(attr(f'xmlns{":" + p if p else ""}', escape(uri)))
     for k, v in el.attrib.items():
-        attrs.append(f' {escape(etree.QName(k).localname)}="{escape(v)}"')
-    return f"&lt;{escape(nome)}{''.join(attrs)}&gt;"
+        attrs.append(attr(escape(etree.QName(k).localname), escape(v)))
+    return f'<span class="tg">&lt;{escape(nome)}</span>{"".join(attrs)}<span class="tg">&gt;</span>'
+
+
+def _fecha(nome: str) -> str:
+    return f'<span class="tg">&lt;/{nome}&gt;</span>'
 
 
 def xml_formatado(conteudo: bytes) -> tuple[str, list[str]]:
@@ -315,15 +324,16 @@ def xml_formatado(conteudo: bytes) -> tuple[str, list[str]]:
         pad = "  " * nivel
         if not filhos:
             texto = escape(el.text or "")
-            out.append(pad + ix.link(chaves[el], f"{abre}{texto}&lt;/{nome}&gt;") + "\n")
+            valor = f'<span class="vl">{texto}</span>' if texto else ""
+            out.append(pad + ix.link(chaves[el], f"{abre}{valor}{_fecha(nome)}") + "\n")
             return
         out.append(pad + ix.link(chaves[el], abre))
         if el.text and el.text.strip():
-            out.append(escape(el.text))
+            out.append(f'<span class="vl">{escape(el.text)}</span>')
         out.append("\n")
         for f in filhos:
             visitar(f, nivel + 1, el.nsmap)
-        out.append(pad + ix.link(chaves[el], f"&lt;/{nome}&gt;") + "\n")
+        out.append(pad + ix.link(chaves[el], _fecha(nome)) + "\n")
 
     for antes in reversed(list(raiz.itersiblings(preceding=True))):
         especial(antes, 0)
