@@ -63,7 +63,7 @@ def credito_referencia_nfe55(ctx: ContextoRegra):
        ordem=802, fonte=_FONTE_RTC)
 def credito_debito_sem_impostos_antigos(ctx: ContextoRegra):
     d = ctx.doc
-    fin, gov = d.texto("n:ide/n:finNFe"), d.texto("n:ide/n:tpOperGov")
+    fin, gov = d.texto("n:ide/n:finNFe"), d.texto("n:ide/n:gCompraGov/n:tpOperGov")
     if fin not in ("5", "6") and gov != "2":
         return
     for tag in ("tpNFCredito", "tpNFDebito"):

@@ -50,7 +50,7 @@ class Ambiente:
                                          perguntar_vigencia) if importar else [])
         erros = [(p, r) for p, r in importados if isinstance(r, ErroImportacao)]
         return cls(RegistroBase([emb / "schemas", dados / "base"]),
-                   Tabelas(emb / "tabelas"), erros,
+                   Tabelas(emb / "tabelas", dados / "tabelas.db"), erros,
                    CadeiaICP.carregar(emb / "certificados" / "icp-brasil"),
                    dados=dados, catalogo=catalogo, portatil=portatil)
 

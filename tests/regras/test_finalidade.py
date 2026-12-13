@@ -63,3 +63,9 @@ def test_contingencia_atrasada_569():
     assert codigos(rodar(antigo, "NFE-IDE-DHCONT")) == ["569"]
     recente = _mais_ide(x, "<dhCont>2026-11-09T10:00:00-03:00</dhCont><xJust>queda de energia prolongada</xJust>")
     assert rodar(recente, "NFE-IDE-DHCONT") == []
+
+
+def test_recebimento_pagamento_governo_tambem_proibe_impostos_antigos_1001():
+    x = com(montar_nfe(), ("<imposto/>", "<imposto><ICMS><ICMS00><orig>0</orig><CST>00</CST></ICMS00></ICMS></imposto>"),
+            ("</ide>", "<gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>0</pRedutor><tpOperGov>2</tpOperGov></gCompraGov></ide>"))
+    assert codigos(rodar(x, P)) == ["1001"]

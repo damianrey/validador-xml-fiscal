@@ -164,6 +164,33 @@ def ncm(ctx: ContextoRegra):
             yield ctx.achado_rejeicao("471", el, nItem=n)
 
 
+@regra(id="NFE-PROD-NCM-TABELA", codigo_rejeicao=None, codigos=("778",), documentos=_DOCS, modelos=_AMBOS,
+       vigencia=(date(2022, 4, 1), None), ordem=757, fonte="MOC 7.0 Anexo I I05-20 (NT 2015.002); tabela MDIC (Res. Gecex 926/2026)")
+def ncm_na_tabela(ctx: ContextoRegra):
+    # Códigos especiais da RFB para o Registro de Exportação não constam da tabela: só confere fora da exportação.
+    for n, _det, prod, _c in _itens(ctx):
+        v = _t(prod, "NCM")
+        if v and len(v) == 8 and v != "00000000" and v.isdigit() and ctx.doc.texto("n:ide/n:idDest") != "3":
+            if not ctx.tabelas.ncm_existe(v):
+                yield ctx.achado_rejeicao("778", prod.find("{*}NCM"), nItem=n)
+
+
+_CFOP_EXPORTACAO = {"1501", "2501", "5501", "5502", "5504", "5505", "6501", "6502", "6504", "6505"}
+
+
+@regra(id="NFE-PROD-UTRIB-EXPORTACAO", codigo_rejeicao=None, codigos=("817",), documentos=_DOCS, modelos={55},
+       vigencia=_VIG, ordem=758, fonte="MOC 7.0 Anexo I I14-10 (NT 2016.001); tabela NCM x uTrib do Comércio Exterior (vig. 01/10/2021)")
+def utrib_exportacao(ctx: ContextoRegra):
+    exportacao = ctx.doc.texto("n:ide/n:tpNF") == "1" and ctx.doc.texto("n:ide/n:idDest") == "3"
+    for n, _det, prod, _c in _itens(ctx):
+        if not (exportacao or _t(prod, "CFOP") in _CFOP_EXPORTACAO):
+            continue
+        ncm, u = _t(prod, "NCM"), _t(prod, "uTrib")
+        esperada = ctx.tabelas.utrib_exportacao(ncm) if ncm else None
+        if esperada and u and u.upper() != esperada:
+            yield ctx.achado_rejeicao("817", prod.find("{*}uTrib"), nItem=n)
+
+
 @regra(id="NFE-PROD-ESCALA", codigo_rejeicao=None, codigos=("879", "489"), documentos=_DOCS, modelos=_AMBOS,
        vigencia=_VIG, ordem=756, fonte="MOC 7.0 Anexo I I05e-10/I05e-20 (NT 2016.002)")
 def escala(ctx: ContextoRegra):

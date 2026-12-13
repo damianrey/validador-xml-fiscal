@@ -110,3 +110,25 @@ def test_nfce_grupos_736_738_373_725_374():
     assert "738" in codigos(rodar(_nfe("<arma><tpArma>0</tpArma></arma>", modelo="65"), P))
     assert "373" in codigos(rodar(montar_nfe(modelo="65"), P))
     assert "374" in codigos(rodar(_nfe(modelo="65", imposto="<ISSQN/>"), P))
+
+
+def _sub(x: bytes, padrao: str, novo: str) -> bytes:
+    import re
+    return re.sub(padrao, novo, x.decode("utf-8")).encode("utf-8")
+
+
+def test_ncm_inexistente_778():
+    x = montar_nfe()
+    ruim = _sub(x, r"<NCM>\d+</NCM>", "<NCM>12345678</NCM>")
+    assert codigos(rodar(ruim, "NFE-PROD-NCM-TABELA")) == ["778"]
+    assert rodar(_sub(x, r"<NCM>\d+</NCM>", "<NCM>01012100</NCM>"), "NFE-PROD-NCM-TABELA") == []
+    assert rodar(_sub(x, r"<NCM>\d+</NCM>", "<NCM>00000000</NCM>"), "NFE-PROD-NCM-TABELA") == []
+
+
+def test_utrib_exportacao_817():
+    x = _sub(montar_nfe(), r"<NCM>\d+</NCM>", "<NCM>01012100</NCM>")
+    x = com(x, ("</CFOP>", "</CFOP><uTrib>X</uTrib>"))
+    exp = com(x, ("<idDest>1</idDest>", "<idDest>3</idDest>"))
+    assert codigos(rodar(_sub(exp, r"<uTrib>[^<]*</uTrib>", "<uTrib>KG</uTrib>"), "NFE-PROD-UTRIB-EXPORTACAO")) == ["817"]
+    assert rodar(_sub(exp, r"<uTrib>[^<]*</uTrib>", "<uTrib>un</uTrib>"), "NFE-PROD-UTRIB-EXPORTACAO") == []
+    assert rodar(_sub(x, r"<uTrib>[^<]*</uTrib>", "<uTrib>KG</uTrib>"), "NFE-PROD-UTRIB-EXPORTACAO") == []

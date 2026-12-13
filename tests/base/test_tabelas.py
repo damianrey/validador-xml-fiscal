@@ -27,4 +27,20 @@ def test_municipios(t):
 
 
 def test_tabela_municipios_completa(t):
-    assert len(t._municipios) > 5500
+    assert t.total("municipios") > 5500
+
+
+def test_ncm_e_utrib(t):
+    assert t.ncm_existe("01012100") and not t.ncm_existe("12345678")
+    assert t.ncm_existe("01012100", "20270101") and not t.ncm_existe("01012100", "20200101")
+    assert t.utrib_exportacao("01012100") == "UN" and t.utrib_exportacao("00000000") is None
+
+
+def test_db_embutido_esta_atualizado_com_os_csv(tmp_path):
+    from validador.base.tabelas import construir_db
+    construir_db(PASTA, tmp_path / "tabelas.db")
+    emb = Tabelas(PASTA)
+    ext = Tabelas(PASTA, db_externo=tmp_path / "tabelas.db")
+    assert emb.fontes() == ext.fontes()
+    assert any(f[0] == "ncm" and f[2] == "2026-12-13" for f in ext.fontes())
+    assert ext.uf_do_municipio("3550308") == "SP"
