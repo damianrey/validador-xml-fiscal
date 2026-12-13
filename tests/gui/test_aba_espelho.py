@@ -61,7 +61,7 @@ def test_hover_em_grupo_destaca_descendentes(qtbot):
 def test_tooltip_nao_exibido(qtbot):
     a = _aba(qtbot, montar_nfe())
     cnf = _chave(a, "xml", "/infNFe/ide/cNF")
-    assert a.tooltip_para("xml", cnf).endswith("não exibido no espelho")
+    assert a.tooltip_para("xml", cnf).endswith("não exibido no DANFE")
 
 
 def test_destacar_achado_existente_e_ausente(qtbot):

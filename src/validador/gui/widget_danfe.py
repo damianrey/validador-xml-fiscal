@@ -56,21 +56,28 @@ class WidgetDanfe(QAbstractScrollArea):
         self.setAccessibleName("DANFE da nota")
 
     # ---------- conteúdo ----------
+    @staticmethod
+    def paginar_modelo(modelo: DanfeModelo | None) -> list[Pagina]:
+        """Pagina com a métrica de fonte real; separado para o chamador poder guardar em cache."""
+        if modelo is None:
+            return []
+        return paginar(modelo, LEIAUTES[escolher_leiaute(modelo)], _medir_qt)
+
     def carregar(self, modelo: DanfeModelo | None) -> None:
-        self._paginas = []
+        self.definir_paginas(self.paginar_modelo(modelo))
+
+    def definir_paginas(self, paginas: list[Pagina]) -> None:
+        self._paginas = paginas
         self._rects_chave = []
         self._por_chave = {}
         self._hover = set()
         self._achado = set()
         self._chave_hover = None
-        if modelo is not None:
-            leiaute = LEIAUTES[escolher_leiaute(modelo)]
-            self._paginas = paginar(modelo, leiaute, _medir_qt)
-            for i, pag in enumerate(self._paginas):
-                com = [r for r in pag.itens if r.chave and r.tipo != "marca"]
-                self._rects_chave.append(com)
-                for r in com:
-                    self._por_chave.setdefault(r.chave, []).append((i, r))
+        for i, pag in enumerate(self._paginas):
+            com = [r for r in pag.itens if r.chave and r.tipo != "marca"]
+            self._rects_chave.append(com)
+            for r in com:
+                self._por_chave.setdefault(r.chave, []).append((i, r))
         self._atualizar()
 
     def chaves_presentes(self) -> set[str]:

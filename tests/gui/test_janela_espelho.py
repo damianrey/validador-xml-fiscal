@@ -32,7 +32,7 @@ def test_aba_so_monta_quando_visivel(qtbot, amb, tmp_path):
     f.write_bytes(montar_nfe())
     j = _janela(qtbot, amb)
     _validar(j, f)
-    assert j.abas.tabText(0) == "Achados" and j.abas.tabText(1) == "Espelho e XML"
+    assert j.abas.tabText(0) == "Achados" and j.abas.tabText(1) == "DANFE e XML"
     assert j.aba_espelho.xml.toPlainText() == ""
     j.abas.setCurrentIndex(1)
     assert j.aba_espelho.xml.toPlainText().strip()

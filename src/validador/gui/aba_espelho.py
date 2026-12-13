@@ -4,17 +4,19 @@ from __future__ import annotations
 import hashlib
 from collections import OrderedDict
 
-from PySide6.QtCore import QEvent, QObject, QPoint, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QColor, QPalette, QTextCharFormat, QTextCursor, QTextDocument
-from PySide6.QtWidgets import (QLabel, QSplitter, QTextBrowser, QTextEdit, QToolTip, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QLabel, QSplitter, QStackedWidget, QTextBrowser, QTextEdit,
+                               QToolTip, QVBoxLayout, QWidget)
 
+from ..danfe.modelo import montar_danfe
 from ..espelho import html_espelho, montar_espelho, xml_formatado
+from .widget_danfe import WidgetDanfe
 
 COR_HOVER = "#ffe9a8"
 COR_ACHADO = "#f8d0d6"
 COR_AVISO = "#d08b00"
-LADOS = ("espelho", "xml")
+LADOS = ("espelho", "xml", "danfe")
 _CACHE_MAX = 8
 _MAX_HOVER_GRUPO = 200  # hover em grupo enorme destaca só a própria tag
 
@@ -24,6 +26,8 @@ def _casa(chave: str, alvo: str) -> bool:
 
 
 class AbaEspelho(QWidget):
+    modo_mudou = Signal(str)
+
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.aviso = QLabel()
@@ -42,8 +46,13 @@ class AbaEspelho(QWidget):
             b.viewport().setMouseTracking(True)
             b.viewport().installEventFilter(self)
             b.viewport().setProperty("lado", lado)
+        self.danfe = WidgetDanfe()
+        self.danfe.hover_mudou.connect(lambda ch: self.passar_mouse(ch, origem="danfe"))
+        self.esq = QStackedWidget()
+        self.esq.addWidget(self.espelho)
+        self.esq.addWidget(self.danfe)
         div = QSplitter()
-        div.addWidget(self.espelho)
+        div.addWidget(self.esq)
         div.addWidget(self.xml)
         div.setStretchFactor(0, 3)
         div.setStretchFactor(1, 2)
@@ -55,6 +64,8 @@ class AbaEspelho(QWidget):
         self._chaves: dict[str, list[str]] = {"espelho": [], "xml": []}
         self._mapa: dict[str, dict[str, list[tuple[int, int]]]] = {"espelho": {}, "xml": {}}
         self._dicas: dict[str, str] = {}
+        self._chaves_danfe: set[str] = set()
+        self.modo = "danfe"
         self._hover: str | None = None
         self._achado: str | None = None
         self._cache: OrderedDict = OrderedDict()
@@ -73,13 +84,25 @@ class AbaEspelho(QWidget):
             self._chaves = {"espelho": [], "xml": []}
             self._mapa = {"espelho": {}, "xml": {}}
             self._dicas = {}
+            self.danfe.carregar(None)
+            self._chaves_danfe = set()
+            self._definir_modo("danfe")
             self.mostrar_aviso(mensagem or "Não foi possível ler o XML.")
             return
-        docs, self._chaves, self._mapa, self._dicas = estado
-        for lado in LADOS:
+        docs, self._chaves, self._mapa, self._dicas, paginas = estado
+        for lado in ("espelho", "xml"):
             self._browsers[lado].setDocument(docs[lado])
+        self.danfe.definir_paginas(paginas)
+        self._chaves_danfe = self.danfe.chaves_presentes()
+        self._definir_modo("danfe" if paginas else "espelho")
         self.mostrar_aviso(mensagem)
         self._pintar()
+
+    def _definir_modo(self, modo: str) -> None:
+        self.esq.setCurrentWidget(self.danfe if modo == "danfe" else self.espelho)
+        if modo != self.modo:
+            self.modo = modo
+            self.modo_mudou.emit(modo)
 
     def _estado(self, conteudo: bytes):
         chave = hashlib.sha256(conteudo).hexdigest() + self._css()
@@ -104,6 +127,10 @@ class AbaEspelho(QWidget):
                     for c in b.campos + [c for linha in (b.tabela or []) for c in linha]:
                         if c.chave and c.dica:
                             dicas[c.chave] = c.dica
+        try:
+            paginas = WidgetDanfe.paginar_modelo(montar_danfe(conteudo))
+        except Exception:  # noqa: BLE001 — o DANFE nunca derruba a aba
+            paginas = []
         docs = {}
         css = self._css()
         chaves = {"espelho": ch_esp, "xml": ch_xml}
@@ -112,8 +139,8 @@ class AbaEspelho(QWidget):
             doc.setDefaultStyleSheet(css)
             doc.setHtml(html)
             docs[lado] = doc
-        mapa = {lado: self._mapear(docs[lado], chaves[lado]) for lado in LADOS}
-        estado = (docs, chaves, mapa, dicas)
+        mapa = {lado: self._mapear(docs[lado], chaves[lado]) for lado in ("espelho", "xml")}
+        estado = (docs, chaves, mapa, dicas, paginas)
         self._cache[chave] = estado
         while len(self._cache) > _CACHE_MAX:
             antigos, *_ = self._cache.popitem(last=False)[1]
@@ -162,7 +189,7 @@ class AbaEspelho(QWidget):
 
     # ---------- consulta ----------
     def intervalos(self, lado: str, chave: str) -> list[tuple[int, int]]:
-        return list(self._mapa[lado].get(chave, []))
+        return list(self._mapa.get(lado, {}).get(chave, []))
 
     def chave_em(self, lado: str, pos: QPoint) -> str | None:
         href = self._browsers[lado].anchorAt(pos)
@@ -176,17 +203,24 @@ class AbaEspelho(QWidget):
     def _alvos(self, lado: str, alvo: str | None) -> list[str]:
         if not alvo:
             return []
-        return [c for c in self._mapa[lado] if _casa(c, alvo)]
+        fonte = self._chaves_danfe if lado == "danfe" else self._mapa[lado]
+        return [c for c in fonte if _casa(c, alvo)]
+
+    def _lados_ativos(self) -> tuple[str, ...]:
+        return ("danfe", "xml") if self.modo == "danfe" else ("espelho", "xml")
 
     def destaques(self, lado: str, tipo: str) -> set[str]:
         return set(self._alvos(lado, self._hover if tipo == "hover" else self._achado))
 
     def tooltip_para(self, lado: str, chave: str) -> str:
+        if lado == "danfe":
+            return self.danfe.tooltip_para(chave)
         if lado == "espelho":
             dica = self._dicas.get(chave, "")
             return f"{chave}\n{dica}" if dica else chave
-        if not self._alvos("espelho", chave):
-            return f"{chave} — não exibido no espelho"
+        visivel = "danfe" if self.modo == "danfe" else "espelho"
+        if not self._alvos(visivel, chave):
+            return f"{chave} — não exibido no {'DANFE' if visivel == 'danfe' else 'espelho'}"
         return chave
 
     # ---------- destaque ----------
@@ -194,7 +228,7 @@ class AbaEspelho(QWidget):
         self._hover = chave
         self._pintar()
         if chave:
-            for lado in LADOS:
+            for lado in self._lados_ativos():
                 if lado != origem and len(self._alvos(lado, chave)) <= _MAX_HOVER_GRUPO:
                     self._rolar_ate(lado, chave)
 
@@ -212,7 +246,7 @@ class AbaEspelho(QWidget):
                 self._achado = alvo
                 if alvo != xpath:
                     msg = f"Campo {ultimo} ausente; destacado o grupo {alvo}"
-                for lado in LADOS:
+                for lado in self._lados_ativos():
                     self._rolar_ate(lado, alvo)
         self.mostrar_aviso(msg)
         self._pintar()
@@ -221,6 +255,9 @@ class AbaEspelho(QWidget):
     def _rolar_ate(self, lado: str, alvo: str) -> None:
         alvos = self._alvos(lado, alvo)
         if not alvos:
+            return
+        if lado == "danfe":
+            self.danfe.rolar_ate(min(alvos))
             return
         ini = min(self._mapa[lado][c][0][0] for c in alvos)
         b = self._browsers[lado]
@@ -249,6 +286,10 @@ class AbaEspelho(QWidget):
                         s.format = fmt
                         sels.append(s)
             b.setExtraSelections(sels)
+        hover = self._alvos("danfe", self._hover)
+        if len(hover) > _MAX_HOVER_GRUPO:
+            hover = [c for c in hover if c == self._hover]
+        self.danfe.set_destaques(set(hover), set(self._alvos("danfe", self._achado)))
 
     # ---------- mouse ----------
     def eventFilter(self, obj: QObject, ev: QEvent) -> bool:

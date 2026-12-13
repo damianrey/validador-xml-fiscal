@@ -143,7 +143,9 @@ class JanelaPrincipal(QMainWindow):
         self.abas.setAccessibleName("Abas do arquivo selecionado")
         self.abas.addTab(direita, "Achados")
         self.aba_espelho = AbaEspelho()
-        self.abas.addTab(self.aba_espelho, "Espelho e XML")
+        self.abas.addTab(self.aba_espelho, "DANFE e XML")
+        self.aba_espelho.modo_mudou.connect(
+            lambda m: self.abas.setTabText(1, "DANFE e XML" if m == "danfe" else "Espelho e XML"))
         self.abas.currentChanged.connect(lambda _i: self._atualizar_espelho())
         divisor.addWidget(self.abas)
         divisor.setStretchFactor(1, 1)
