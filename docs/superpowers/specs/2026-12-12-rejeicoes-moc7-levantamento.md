@@ -692,7 +692,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1036 | Alíquota do IBS do Município inválida [nItem: | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1037 | Alíquota da CBS inválida [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1038 | DFeReferenciado não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1039 | nItem do DFeReferenciado informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1039 | nItem do DFeReferenciado informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1040 | Valor do Tributo Regular da UF difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1041 | Valor do IBS da UF difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1042 | NF-e com referenciamento a nível de item | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
@@ -722,8 +722,8 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1067 | Classificação Tributária do IBS e da CBS informada no grupo de tributação regular inexistente [nItem | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1068 | Valor do Tributo Regular da CBS difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1069 | Valor da CBS difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1070 | Valor do IBS monofásico difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1071 | Valor da CBS monofásico difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1070 | Valor do IBS monofásico difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1071 | Valor da CBS monofásico difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1072 | DFe/Item referenciado em duplicidade [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1073 | Total de IS informado indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1074 | Não informado o grupo de redução de alíquota Municipal [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
@@ -744,8 +744,8 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1089 | Total Devolvido da CBS difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1090 | CST do IBS/CBS informado não permite informação de diferimento da CBS [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1091 | Total de CBS difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1092 | Total do IBS monofásico difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1093 | Total da CBS monofásica difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1092 | Total do IBS monofásico difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1093 | Total da CBS monofásica difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1094 | Total da NFe difere da soma do total dos itens da Nota | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1095 | Chave de acesso referenciada deve existir e não estar cancelada [nRef: xxx] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1099 | Não é permitido o uso do código indicador do local da operação de fornecimento na NFC-e modelo 65 | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
@@ -753,8 +753,8 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1103 | Valor da Base de cálculo do Imposto Seletivo difere do somatório dos valores que a compõem [nItem: 9 | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1105 | Valor total do Item (vItem) difere do somatório dos valores que o compõem [nItem: 999] | NT 2026.008 (valor liquido RTC) | offline |  |
 | 1107 | Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1108 | Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1109 | Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1108 | Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1109 | Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1110 | Local de Retirada não informado | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1111 | Grupo de Devolução do IBS da UF informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1112 | Grupo de Devolução do IBS do Município informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -764,15 +764,15 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1117 | Total de IS não informado | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1118 | Total de IBS e CBS informado indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1119 | Total de IBS e CBS não informado | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1120 | Total do IBS monofásico sujeito a retenção difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1121 | Total da CBS monofásica sujeita a retenção difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1122 | Total do IBS monofásico retido anteriormente difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1123 | Total da CBS monofásica retida anteriormente difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1120 | Total do IBS monofásico sujeito a retenção difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1121 | Total da CBS monofásica sujeita a retenção difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1122 | Total do IBS monofásico retido anteriormente difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1123 | Total da CBS monofásica retida anteriormente difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1124 | Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1125 | Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1126 | Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1127 | Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1128 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 99 | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1125 | Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1126 | Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1127 | Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1128 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 99 | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1129 | Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1130 | Mais de um documento fiscal referenciado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1131 | Grupo de transferência de crédito | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
@@ -857,58 +857,58 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1216 | DFe referenciado em operação com ente governamental deve ser de fornecimento com pagamento posterior | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1217 | DFe referenciado em operação com ente governamental deve ser de recebimento do pagamento com forneci | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1218 | Valor da CBS para operação fora de áreas ou regimes incentivado difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1219 | Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999] Observação: Tributação Mono | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1220 | Não informada Tributação Monofásica Ad Rem do IBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1221 | Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1222 | Valor do IBS Monofásico Ad Rem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1219 | Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999] Observação: Tributação Mono | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1220 | Não informada Tributação Monofásica Ad Rem do IBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1221 | Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1222 | Valor do IBS Monofásico Ad Rem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1223 | Valor do IBS Monofásico Ad Rem retido anteriormente difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1224 | Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou s | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1225 | Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inf | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1224 | Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou s | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1225 | Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inf | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1226 | Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Rem difere do calc | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1227 | Valor do IBS Monofásico Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do ca | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1228 | Tributação Monofásica Ad Valorem do IBS informada indevidamente [nItem: 999] Observação: Tributação  | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1229 | Não informada Tributação Monofásica Ad Valorem do IBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1230 | Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1231 | Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1232 | Valor do IBS Monofásico Padrão Ad Valorem Estadual difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1233 | Valor do IBS Monofásico Padrão Ad Valorem Municipal difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1234 | Valor do IBS Monofásico Padrão Ad Valorem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1235 | Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1236 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1237 | Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1238 | Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1239 | Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1228 | Tributação Monofásica Ad Valorem do IBS informada indevidamente [nItem: 999] Observação: Tributação  | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1229 | Não informada Tributação Monofásica Ad Valorem do IBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1230 | Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1231 | Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1232 | Valor do IBS Monofásico Padrão Ad Valorem Estadual difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1233 | Valor do IBS Monofásico Padrão Ad Valorem Municipal difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1234 | Valor do IBS Monofásico Padrão Ad Valorem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1235 | Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1236 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1237 | Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1238 | Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1239 | Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1240 | Valor do IBS Monofásico Ad Valorem retido anteriormente difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1241 | Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou s | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1242 | Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inf | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1241 | Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou s | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1242 | Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inf | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1243 | Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Valorem difere do  | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1244 | Valor do IBS Monofásico Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere d | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1245 | Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999] Observação: Tributação Mono | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1246 | Não informada Tributação Monofásica Ad Rem da CBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1247 | Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1248 | Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1249 | Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1250 | Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1251 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 99 | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1252 | Valor da CBS Monofásica Ad Rem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1253 | Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1254 | Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1245 | Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999] Observação: Tributação Mono | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1246 | Não informada Tributação Monofásica Ad Rem da CBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1247 | Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1248 | Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1249 | Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1250 | Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1251 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 99 | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1252 | Valor da CBS Monofásica Ad Rem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1253 | Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1254 | Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1255 | Valor da CBS Monofásica Ad Rem retido anteriormente difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1256 | Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Rem difere do calc | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1257 | Valor da CBS Monofásica Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do ca | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1258 | Tributação Monofásica Ad Valorem da CBS informada indevidamente [nItem: 999] Observação: Tributação  | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1259 | Não informada Tributação Monofásica Ad Valorem da CBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1260 | Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1261 | Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1262 | Valor da CBS Monofásica Padrão Ad Valorem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1263 | Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1264 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1265 | Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1266 | Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1267 | Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1258 | Tributação Monofásica Ad Valorem da CBS informada indevidamente [nItem: 999] Observação: Tributação  | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1259 | Não informada Tributação Monofásica Ad Valorem da CBS [nItem: 999] Observação: Vide tabela acima. | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1260 | Não informada a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1261 | Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1262 | Valor da CBS Monofásica Padrão Ad Valorem difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1263 | Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1264 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1265 | Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1266 | Não informada a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1267 | Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1268 | Valor da CBS Monofásica Ad Valorem retido anteriormente difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1269 | Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou s | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1270 | Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inf | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1269 | Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou s | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1270 | Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inf | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1271 | Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Valorem difere do  | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1272 | Valor da CBS Monofásica Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere d | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1278 | Valor Líquido do Produto não informado [nItem: 999] | NT 2026.008 (valor liquido RTC) | offline |  |
@@ -958,13 +958,13 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1328 | DFe referenciado no item com a mesma | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1329 | Chave de Acesso do DFe referenciado no | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1330 | Emitente da NF-e deve ser igual ao Emitente | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1331 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1332 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1333 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1334 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1335 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1336 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1337 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1331 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1332 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1333 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1334 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1335 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1336 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1337 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1338 | Informada Nota Fiscal de Antecipação de | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1339 | Informado mais de uma vez uma mesma | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1340 | Nota Fiscal de Antecipação de Pagamento | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |

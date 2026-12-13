@@ -50,15 +50,15 @@ Notas com ICMS desonerado ou serviços (ISSQN) geram **aviso** em vez de 564/610
 
 ### Rejeições da NF-e/NFC-e (regras de negócio)
 
-O catálogo `base_embutida/rejeicoes/nfe.json` reúne **971 códigos** extraídos do MOC 7.0 (Anexo I) e das NTs 2025.001, 2025.002 (RTC), 2026.002, 2026.007 e 2026.008. O aplicativo implementa **382** deles, offline, com a fonte de cada regra no relatório. Veja o estado atual com:
+O catálogo `base_embutida/rejeicoes/nfe.json` reúne **971 códigos** extraídos do MOC 7.0 (Anexo I) e das NTs 2025.001, 2025.002 (RTC), 2026.002, 2026.007 e 2026.008. O aplicativo implementa **446** deles, offline, com a fonte de cada regra no relatório. Veja o estado atual com:
 
 ```
 python -m validador.cli cobertura                      # totais
 python -m validador.cli cobertura --listar pendente    # códigos ainda sem regra
 ```
 
-- **Fora do escopo (310):** dependem de consulta à SEFAZ ou ao cadastro (situação do emitente, duplicidade, prazos, eventos, serviços de lote).
-- **Pendentes offline (279):** faltam tabelas que o programa ainda não embute (NCM, CEST, cBenef por UF, ANP, cClassTrib, algoritmos de IE por UF), o texto da regra está truncado no PDF oficial, ou a regra é opcional por UF sem parâmetro conhecido. Regra que depende de tabela ausente não emite achado.
+- **Fora do escopo (277):** dependem de consulta à SEFAZ ou ao cadastro (situação do emitente, duplicidade, prazos, eventos, serviços de lote).
+- **Pendentes offline (248):** faltam tabelas que o programa ainda não embute (NCM, CEST, cBenef por UF, ANP, cClassTrib, algoritmos de IE por UF), o texto da regra está truncado no PDF oficial, ou a regra é opcional por UF sem parâmetro conhecido. Regra que depende de tabela ausente não emite achado.
 - **Reforma Tributária (IBS/CBS/IS):** cobertos os cálculos de itens e totais; ainda faltam CST × cClassTrib, crédito presumido e monofásico.
 - **Regras “opcionais a critério da UF”** são aplicadas como erro; a mensagem traz a fonte para conferência.
 - A coluna `classe` do catálogo (offline/online/serviço) é uma heurística por palavra-chave e precisa de revisão humana. Levantamento completo: `docs/superpowers/specs/2026-12-12-rejeicoes-moc7-levantamento.md`.

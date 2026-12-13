@@ -57,6 +57,33 @@ def test_perda_exige_ind_ref_perda_1327():
     perda = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>7</tpNFDebito>"),
                 ("<imposto/>", "<imposto><IBSCBS><gEstornoCred><vIBS>1</vIBS></gEstornoCred></IBSCBS></imposto>"))
     x = _item(perda, _chave())
-    assert codigos(rodar(x, *P)) == ["1327"]
+    assert codigos(rodar(x, "NFE-RTC-REF-CHAVE")) == ["1327"]
     ok = com(x, ("<chaveAcesso>", "<chaveAcesso>"), ("</chaveAcesso></DFeReferenciado>", "</chaveAcesso><indRefPerda>1</indRefPerda></DFeReferenciado>"))
-    assert rodar(ok, *P) == []
+    assert rodar(ok, "NFE-RTC-REF-CHAVE") == []
+
+
+def _perda(ref_extra: str, imposto: str = "<imposto/>", deb: str = "07") -> bytes:
+    x = com(montar_nfe(), ("<finNFe>1</finNFe>", f"<finNFe>6</finNFe><tpNFDebito>{deb}</tpNFDebito>"),
+            ("<imposto/>", imposto))
+    return com(x, ("</det>", f"<DFeReferenciado><chaveAcesso>{_chave()}</chaveAcesso>{ref_extra}</DFeReferenciado></det>"))
+
+
+IB = "<imposto><IBSCBS><CST>410</CST><cClassTrib>410030</cClassTrib></IBSCBS></imposto>"
+ICMS = "<imposto><ICMS><ICMS00><orig>0</orig><CST>00</CST></ICMS00></ICMS></imposto>"
+
+
+def test_indicador_de_perda_1331_1332_1039():
+    PR = "NFE-RTC-REF-IND-PERDA"
+    assert codigos(rodar(_perda("<indRefPerda>1</indRefPerda>", deb="04"), PR)) == ["1331"]
+    assert codigos(rodar(_perda(""), PR)) == ["1332"]
+    assert codigos(rodar(_perda("<nItem>1</nItem>", deb="03"), PR)) == ["1039"]
+
+
+def test_indicador_de_perda_x_grupos_1333_a_1337():
+    PR = "NFE-RTC-REF-IND-PERDA"
+    assert codigos(rodar(_perda("<indRefPerda>1</indRefPerda>"), PR)) == ["1333"]
+    assert codigos(rodar(_perda("<indRefPerda>2</indRefPerda>"), PR)) == ["1335"]
+    assert rodar(_perda("<indRefPerda>1</indRefPerda>", IB), PR) == []
+    assert codigos(rodar(_perda("<indRefPerda>1</indRefPerda>", IB.replace("410030", "410029")), PR)) == ["1334"]
+    assert codigos(rodar(_perda("<indRefPerda>2</indRefPerda>", IB), PR)) == ["1335", "1336"]
+    assert codigos(rodar(_perda("<indRefPerda>1</indRefPerda>", ICMS), PR)) == ["1333", "1337"]

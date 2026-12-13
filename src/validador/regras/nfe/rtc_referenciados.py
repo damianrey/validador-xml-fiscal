@@ -81,3 +81,41 @@ def chaves_referenciadas(ctx: ContextoRegra):
         bases = {_chave(r)[6:14] for _n, _d, r in refs if len(_chave(r)) == 44}
         if len(bases) > 1:
             yield ctx.achado_rejeicao("1193", refs[0][2].find("{*}chaveAcesso"), nItem=refs[0][0])
+
+
+@regra(id="NFE-RTC-REF-IND-PERDA", codigo_rejeicao=None, codigos=("1039", "1331", "1332", "1333", "1334", "1335", "1336", "1337"),
+       documentos=_DOCS, modelos=_55, vigencia=_VIG, ordem=842, fonte=_FONTE + " VC04-10..VC04-60")
+def indicador_do_tributo_estornado(ctx: ContextoRegra):
+    refs = list(_refs(ctx))
+    exigir(refs or None)
+    deb = (ctx.doc.texto("n:ide/n:tpNFDebito") or "").lstrip("0")
+    perda = deb == "7"
+    for n, det, r in refs:
+        ind = (r.findtext("{*}indRefPerda") or "").strip()
+        if deb == "3" and r.find("{*}nItem") is not None:
+            yield ctx.achado_rejeicao("1039", r.find("{*}nItem"), nItem=n)
+        if not perda and r.find("{*}indRefPerda") is not None:
+            yield ctx.achado_rejeicao("1331", r.find("{*}indRefPerda"), nItem=n)
+        if not perda:
+            continue
+        if not ind:
+            yield ctx.achado_rejeicao("1332", r, nItem=n)
+            continue
+        ib, icms = det.find("{*}imposto/{*}IBSCBS"), det.find("{*}imposto/{*}ICMS")
+        if ind in ("1", "3"):
+            if ib is None:
+                yield ctx.achado_rejeicao("1333", r, nItem=n)
+            elif (ib.findtext("{*}cClassTrib") or "").strip() == "410029":
+                yield ctx.achado_rejeicao("1334", r.find("{*}indRefPerda"), nItem=n)
+        if ind in ("2", "3") and icms is None:
+            yield ctx.achado_rejeicao("1335", r, nItem=n)
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        if not perda:
+            break
+        item = det.get("nItem") or n
+        inds = {(r.findtext("{*}indRefPerda") or "").strip() for r in det.findall("{*}DFeReferenciado")}
+        ib, icms = det.find("{*}imposto/{*}IBSCBS"), det.find("{*}imposto/{*}ICMS")
+        if ib is not None and (ib.findtext("{*}cClassTrib") or "").strip() != "410029" and not inds & {"1", "3"}:
+            yield ctx.achado_rejeicao("1336", ib, nItem=item)
+        if icms is not None and not inds & {"2", "3"}:
+            yield ctx.achado_rejeicao("1337", icms, nItem=item)
