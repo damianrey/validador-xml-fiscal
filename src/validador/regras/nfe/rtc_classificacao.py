@@ -67,7 +67,7 @@ def classificacao_tributaria(ctx: ContextoRegra):
     itens = list(_ibscbs(ctx))
     exigir(itens or None)
     modelo = ctx.doc.info.modelo
-    for n, _det, ib, _linha, cst in itens:
+    for n, det, ib, _linha, cst in itens:
         cc = (ib.findtext("{*}cClassTrib") or "").strip()
         if not cc:
             continue
@@ -83,7 +83,8 @@ def classificacao_tributaria(ctx: ContextoRegra):
         reg = ib.find("{*}gIBSCBS/{*}gTribRegular")
         if linha["ind_gtribregular"] == "1" and ib.find("{*}gIBSCBS") is not None and reg is None:
             yield ctx.achado_rejeicao("1065", ib.find("{*}gIBSCBS"), nItem=n)
-        if linha["ind_gcredpresoper"] == "0" and ib.find("{*}gCredPresOper") is not None:
+        usado = (det.findtext("{*}prod/{*}indBemMovelUsado") or "").strip() == "1"  # exceção 1 de UB120-20
+        if linha["ind_gcredpresoper"] == "0" and ib.find("{*}gCredPresOper") is not None and not usado:
             yield ctx.achado_rejeicao("1175", ib.find("{*}gCredPresOper"), nItem=n)
 
 

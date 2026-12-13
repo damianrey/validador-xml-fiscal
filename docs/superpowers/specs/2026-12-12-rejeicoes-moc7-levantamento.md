@@ -702,17 +702,17 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1046 | Percentual de redução de alíquota do Município não é válido para este cClassTrib [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1047 | Valor da Alíquota Efetiva do IBS do Município calculado incorretamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1048 | nItem do DFeReferenciado não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1049 | Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1050 | Crédito Presumido para a CBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1049 | Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1050 | Crédito Presumido para a CBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1051 | Valor do Tributo Regular do Município difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1052 | Valor do IBS Municipal difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1053 | Crédito Presumido para o IBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1054 | Crédito Presumido para o IBS não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1055 | Código de Crédito Presumido (cCredPres) da Operação inexistente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1056 | Valor do Crédito Presumido em condição suspensiva do IBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1058 | Crédito Presumido para a CBS não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1053 | Crédito Presumido para o IBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1054 | Crédito Presumido para o IBS não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1055 | Código de Crédito Presumido (cCredPres) da Operação inexistente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1056 | Valor do Crédito Presumido em condição suspensiva do IBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1058 | Crédito Presumido para a CBS não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1059 | Índice de mistura do Biocombustível superior ao obrigatório para esta Classificação Tributária do IB | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1060 | Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1060 | Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1061 | CST do IBS/CBS informado obriga informação de diferimento da CBS [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1062 | Valor do Diferimento da CBS difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1063 | Percentual de redução de alíquota da CBS não é válido para este cClassTrib [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
@@ -752,7 +752,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1102 | Código indicador do local de operação de fornecimento não permitido neste modelo de DFe | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1103 | Valor da Base de cálculo do Imposto Seletivo difere do somatório dos valores que a compõem [nItem: 9 | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1105 | Valor total do Item (vItem) difere do somatório dos valores que o compõem [nItem: 999] | NT 2026.008 (valor liquido RTC) | offline |  |
-| 1107 | Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1107 | Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1108 | Não informada a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1109 | Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1110 | Local de Retirada não informado | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
@@ -768,21 +768,21 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1121 | Total da CBS monofásica sujeita a retenção difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1122 | Total do IBS monofásico retido anteriormente difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1123 | Total da CBS monofásica retida anteriormente difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1124 | Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1124 | Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1125 | Não informada a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1126 | Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1127 | Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1128 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 99 | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1129 | Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1129 | Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1130 | Mais de um documento fiscal referenciado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1131 | Grupo de transferência de crédito | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1132 | Grupo de transferência de crédito não | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1133 | Finalidade de Emissão da Nota Fiscal | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1133 | Finalidade de Emissão da Nota Fiscal | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1134 | CST do IBS/CBS informado não permite informação do grupo para apropriação de crédito presumido de IB | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1135 | CST do IBS/CBS informado exige a informação do grupo para apropriação de crédito presumido de IBS so | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1136 | Não é possível repetir o Tipo de Classificação para o cálculo do crédito presumido na ZFM neste DFe  | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1137 | Valor total do Item (vItem) não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1138 | Não é permitido o uso de Crédito Presumido ZFM na NFC-e modelo 65 [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1138 | Não é permitido o uso de Crédito Presumido ZFM na NFC-e modelo 65 [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1139 | Tipo de nota de débito informado | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1140 | Rejei ão:NF-ederecebimentode a amentodoente | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1141 | Grupo de informações da composição do valor do IBS e da CBS em compras governamentais não informado  | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -802,9 +802,9 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1155 | Data de previsão de entrega anterior ao permitido | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1156 | Data de previsão de entrega não permitida para a finalidade de emissão informada | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1157 | Data de previsão de entrega não permitida para a modalidade de frete informada | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1158 | Tipo de Nota de Crédito não permite o grupo para apropriação de crédito presumido de IBS sobre o sal | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1159 | Tipo de Nota de Crédito exige o grupo para apropriação de crédito presumido de IBS sobre o saldo dev | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1160 | Ano e mês referência do período de apuração superior ao ano e mês atual [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1158 | Tipo de Nota de Crédito não permite o grupo para apropriação de crédito presumido de IBS sobre o sal | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1159 | Tipo de Nota de Crédito exige o grupo para apropriação de crédito presumido de IBS sobre o saldo dev | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1160 | Ano e mês referência do período de apuração superior ao ano e mês atual [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1161 | Tipo de Operação incompatível com NF-e de Crédito | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1162 | Tipo de Operação incompatível com NF-e de Débito | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1163 | Tipo de nota de crédito informado | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
@@ -812,12 +812,12 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1165 | Não é permitido informar a classificação para subapuração do IBS na ZFM na NFC-e modelo 65 [nItem: 9 | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1166 | Classificação para subapuração do IBS na ZFM informado indevidamente. [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1167 | Classificação para subapuração do IBS na ZFM não informada [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1168 | Tipo de Nota de Débito ou Crédito | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1169 | Grupo de Ajuste de Competência informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1170 | Grupo de Ajuste de Competência não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1168 | Tipo de Nota de Débito ou Crédito | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1169 | Grupo de Ajuste de Competência informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1170 | Grupo de Ajuste de Competência não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1171 | Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1172 | Grupo de Estorno de Crédito informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1173 | Grupo de Estorno de Crédito não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1172 | Grupo de Estorno de Crédito informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
+| 1173 | Grupo de Estorno de Crédito não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1174 | Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1175 | Grupo de Crédito Presumido na Operação informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1176 | Total do IBS estornado difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -949,10 +949,10 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1319 | Data da perda informada indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1320 | Data da perda menor que a data permitida | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1321 | Data da perda maior que a data atual [nItem: | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1322 | cClassTrib incompatível com o cCredPres | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1323 | cCredPres informado exige | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1324 | Declaração de pagamento ao fornecedor | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1325 | Declaração de pagamento ao fornecedor | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1322 | cClassTrib incompatível com o cCredPres | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1323 | cCredPres informado exige | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1324 | Declaração de pagamento ao fornecedor | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1325 | Declaração de pagamento ao fornecedor | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1326 | Informado mais de uma ocorrência do grupo | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1327 | DFeReferenciado não informado para | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1328 | DFe referenciado no item com a mesma | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
@@ -974,4 +974,4 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1344 | NF-e de devolução referencia outra NF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1345 | Grupo de informações de Contranota de | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1346 | Informado grupo de informações de | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1368 | Código de Crédito Presumido (cCredPres) | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1368 | Código de Crédito Presumido (cCredPres) | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |

@@ -69,10 +69,14 @@ def main(pasta: Path) -> None:
     # cCredPres
     cp = ler(cred)["cCredPres"]
     h = cp[0]
-    nomes = ["cCredPres", "Descrição", "indDeduzCredPres", "ind_gCBSCredPres", "ind_gIBSCredPres", "cClassTrib nota referenciada"]
-    ix = [next(i for i, x in enumerate(h) if x.strip().startswith(n[:6])) for n in nomes]
-    _gravar("cred_pres", ["ccredpres", "descricao", "inddeduzcredpres", "ind_gcbscredpres", "ind_gibscredpres", "cclasstrib_ref"],
-            [[(r + [""] * len(h))[i].strip() for i in ix] for r in cp[1:] if r and r[0].strip()])
+    # colunas (índice na planilha): ver cabeçalho da aba cCredPres
+    ix = {"ccredpres": 0, "descricao": 1, "apropria_nf": 3, "inddeduzcredpres": 5, "ind_gcbscredpres": 6,
+          "ind_gibscredpres": 7, "cclasstrib_ref": 13, "inddecpag": 18, "indnfe": 19, "indnfce": 20}
+    for nome, i in ix.items():  # confere o cabeçalho antes de confiar no índice
+        esperado = {"ccredpres": "cCredPres", "apropria_nf": "Apropria via NF", "ind_gcbscredpres": "ind_gCBS",
+                    "ind_gibscredpres": "ind_gIBS", "inddecpag": "indDecPag", "indnfe": "indNFe", "indnfce": "indNFCe"}.get(nome)
+        assert esperado is None or h[i].strip().startswith(esperado), (nome, h[i])
+    _gravar("cred_pres", list(ix), [[(r + [""] * len(h))[i].strip() for i in ix.values()] for r in cp[1:] if r and r[0].strip()])
 
 
 if __name__ == "__main__":
