@@ -3,7 +3,7 @@ from collections import Counter
 
 from validador.base.rejeicoes import catalogo_nfe, cobertura
 
-PISO_IMPLEMENTADAS = 476
+PISO_IMPLEMENTADAS = 485
 
 
 def test_cobertura_minima():

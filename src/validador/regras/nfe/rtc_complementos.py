@@ -85,3 +85,70 @@ def tipo_zfm_repetido(ctx: ContextoRegra):
             yield ctx.achado_rejeicao("1136", tp, nItem=det.get("nItem") or n)
         vistos.add(tp.text.strip())
     exigir(True if achou else None)
+
+
+@regra(id="NFE-RTC-TRIB-REGULAR-VALORES", codigo_rejeicao=None, codigos=("1040", "1051", "1068"), documentos=_DOCS,
+       modelos=_AMBOS, vigencia=_VIG, ordem=884, fonte=_FONTE + " UB72-10, UB72b-10, UB72d-10")
+def valores_do_tributo_regular(ctx: ContextoRegra):
+    achou = False
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        g = det.find("{*}imposto/{*}IBSCBS/{*}gIBSCBS")
+        reg = g.find("{*}gTribRegular") if g is not None else None
+        if reg is None:
+            continue
+        achou = True
+        vbc = _dec(g, "{*}vBC")
+        if vbc is None:
+            continue
+        for cod, pc, vc in (("1040", "pAliqEfetRegIBSUF", "vTribRegIBSUF"), ("1051", "pAliqEfetRegIBSMun", "vTribRegIBSMun"),
+                            ("1068", "pAliqEfetRegCBS", "vTribRegCBS")):
+            p, v = _dec(reg, "{*}" + pc), _dec(reg, "{*}" + vc)
+            if p is not None and v is not None and abs(v - vbc * p / 100) > _TOL:
+                yield ctx.achado_rejeicao(cod, reg.find("{*}" + vc), nItem=det.get("nItem") or n)
+    exigir(True if achou else None)
+
+
+@regra(id="NFE-RTC-ALC-ZFM-CBS", codigo_rejeicao=None, codigos=("1190", "1191", "1192", "1218"), documentos=_DOCS,
+       modelos=_AMBOS, vigencia=_VIG, ordem=885, fonte=_FONTE + " UB66a-10, UB66a-20, UB66c-10, UB66e-10")
+def alc_zfm_cbs(ctx: ContextoRegra):
+    achou = False
+    tem_isuf_emit = ctx.doc.texto("n:emit/n:ISUFEmit") is not None
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        alc = det.find("{*}imposto/{*}IBSCBS/{*}gIBSCBS/{*}gCBS/{*}gALCZFMCBS")
+        if alc is None:
+            continue
+        achou = True
+        nitem = det.get("nItem") or n
+        if not tem_isuf_emit:
+            yield ctx.achado_rejeicao("1190", alc)
+        ncm = (det.findtext("{*}prod/{*}NCM") or "").strip()
+        proibido = ncm.startswith(("93", "24", "8703")) or ("2203" <= ncm[:4] <= "2208") \
+            or (ncm.startswith("33") and not ("3303" <= ncm[:4] <= "3307"))
+        if proibido:
+            yield ctx.achado_rejeicao("1191", alc, nItem=nitem)
+        proc = (alc.findtext("{*}nProcSuframa") or "").strip()
+        if (alc.findtext("{*}tpALCZFMCBS") or "").strip() == "2" and (not proc or set(proc) <= {"0"}):
+            yield ctx.achado_rejeicao("1192", alc, nItem=nitem)
+        vbc = _dec(det.find("{*}imposto/{*}IBSCBS/{*}gIBSCBS"), "{*}vBC")
+        p, v = _dec(alc, "{*}pAliqEfetRegCBS"), _dec(alc, "{*}vTribRegCBS")
+        if None not in (vbc, p, v) and abs(v - vbc * p / 100) > _TOL:
+            yield ctx.achado_rejeicao("1218", alc.find("{*}vTribRegCBS"), nItem=nitem)
+    exigir(True if achou else None)
+
+
+@regra(id="NFE-RTC-ZFM-CLASSIFICACAO", codigo_rejeicao=None, codigos=("1165", "1166"), documentos=_DOCS,
+       modelos=_AMBOS, vigencia=_VIG, ordem=886, fonte=_FONTE + " I05k-10, I05k-20")
+def classificacao_zfm_no_item(ctx: ContextoRegra):
+    uf = ctx.doc.texto("n:emit/n:enderEmit/n:UF")
+    mun = ctx.doc.texto("n:emit/n:enderEmit/n:cMun")
+    achou = False
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        tp = det.find("{*}prod/{*}tpCredPresIBSZFM")
+        if tp is None:
+            continue
+        achou = True
+        if ctx.doc.info.modelo == 65:
+            yield ctx.achado_rejeicao("1165", tp)
+        elif uf not in ("AC", "AM", "RO", "RR") and not (uf == "AP" and mun in ("1600303", "1600600")):
+            yield ctx.achado_rejeicao("1166", tp, nItem=det.get("nItem") or n)
+    exigir(True if achou else None)

@@ -41,3 +41,31 @@ def test_tipo_de_credito_presumido_zfm_repetido_1136():
     x = x.replace(b"<imposto/>", item.encode())
     assert codigos(rodar(x, "NFE-RTC-ZFM-TIPO")) == ["1136"]
     assert rodar(x.replace(b"<tpCredPresIBSZFM>1</tpCredPresIBSZFM></gCredPresIBSZFM></IBSCBS></imposto></det><det", b"<tpCredPresIBSZFM>2</tpCredPresIBSZFM></gCredPresIBSZFM></IBSCBS></imposto></det><det"), "NFE-RTC-ZFM-TIPO") == []
+
+
+def _imp(inner: str) -> str:
+    return f"<imposto><IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>100.00</vBC>{inner}</gIBSCBS></IBSCBS></imposto>"
+
+
+def test_valores_do_tributo_regular_1040_1051_1068():
+    ok = ("<gTribRegular><CSTReg>000</CSTReg><cClassTribReg>000001</cClassTribReg><pAliqEfetRegIBSUF>10</pAliqEfetRegIBSUF>"
+          "<vTribRegIBSUF>10.00</vTribRegIBSUF><pAliqEfetRegIBSMun>5</pAliqEfetRegIBSMun><vTribRegIBSMun>5.00</vTribRegIBSMun>"
+          "<pAliqEfetRegCBS>2</pAliqEfetRegCBS><vTribRegCBS>2.00</vTribRegCBS></gTribRegular>")
+    x = com(montar_nfe(dh_emi=D27), ("<imposto/>", _imp(ok)))
+    assert rodar(x, "NFE-RTC-TRIB-REGULAR-VALORES") == []
+    ruim = x.replace(b"<vTribRegIBSUF>10.00", b"<vTribRegIBSUF>11.00").replace(b"<vTribRegIBSMun>5.00", b"<vTribRegIBSMun>6.00").replace(b"<vTribRegCBS>2.00", b"<vTribRegCBS>3.00")
+    assert codigos(rodar(ruim, "NFE-RTC-TRIB-REGULAR-VALORES")) == ["1040", "1051", "1068"]
+
+
+def test_alc_zfm_cbs_1190_1191_1192_1218():
+    alc = ("<gCBS><gALCZFMCBS><tpALCZFMCBS>2</tpALCZFMCBS><nProcSuframa>000</nProcSuframa>"
+           "<pAliqEfetRegCBS>2</pAliqEfetRegCBS><vTribRegCBS>5.00</vTribRegCBS></gALCZFMCBS></gCBS>")
+    x = com(montar_nfe(dh_emi=D27), ("<imposto/>", _imp(alc)), ("<NCM>84713012</NCM>", "<NCM>93012000</NCM>"))
+    assert codigos(rodar(x, "NFE-RTC-ALC-ZFM-CBS")) == ["1190", "1191", "1192", "1218"]
+
+
+def test_classificacao_zfm_no_item_1165_1166():
+    x = com(montar_nfe(dh_emi=D27), ("<NCM>84713012</NCM>", "<NCM>84713012</NCM><tpCredPresIBSZFM>1</tpCredPresIBSZFM>"))
+    assert codigos(rodar(x, "NFE-RTC-ZFM-CLASSIFICACAO")) == ["1166"]
+    n65 = com(montar_nfe(dh_emi=D27, modelo="65"), ("<NCM>84713012</NCM>", "<NCM>84713012</NCM><tpCredPresIBSZFM>1</tpCredPresIBSZFM>"))
+    assert codigos(rodar(n65, "NFE-RTC-ZFM-CLASSIFICACAO")) == ["1165"]
