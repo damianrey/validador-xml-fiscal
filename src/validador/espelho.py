@@ -329,5 +329,6 @@ def xml_formatado(conteudo: bytes) -> tuple[str, list[str]]:
         especial(antes, 0)
     visitar(raiz, 0, {})
     corpo = "".join(out)
-    return ('<html><body><pre style="font-family:Consolas,monospace;font-size:9pt">'
-            f"{corpo}</pre></body></html>"), ix.chaves
+    # fonte do programa (sem <pre>, que força fonte monoespaçada); espaços e quebras preservados
+    return ('<html><body><div style="white-space:pre">'
+            f"{corpo}</div></body></html>"), ix.chaves

@@ -16,6 +16,8 @@ from .widget_danfe import WidgetDanfe
 
 COR_HOVER = "#ffe9a8"
 COR_ACHADO = "#f8d0d6"
+COR_HOVER_ESCURO = "#6b5500"
+COR_ACHADO_ESCURO = "#7a2a3a"
 COR_AVISO = "#d08b00"
 LADOS = ("espelho", "xml", "danfe")
 _CACHE_MAX = 8
@@ -276,14 +278,18 @@ class AbaEspelho(QWidget):
         b.ensureCursorVisible()
 
     def _pintar(self) -> None:
+        texto = self.palette().color(QPalette.Text)
+        escuro = texto.lightness() > 128  # texto claro = tema escuro: fundo de destaque escuro
+        cor_hover = COR_HOVER_ESCURO if escuro else COR_HOVER
+        cor_achado = COR_ACHADO_ESCURO if escuro else COR_ACHADO
         for lado, b in self._browsers.items():
             sels = []
-            for alvo, cor in ((self._achado, COR_ACHADO), (self._hover, COR_HOVER)):
+            for alvo, cor in ((self._achado, cor_achado), (self._hover, cor_hover)):
                 fmt = QTextCharFormat()
                 fmt.setBackground(QColor(cor))
-                fmt.setForeground(QColor("#000000"))  # contraste no tema claro e no escuro
+                fmt.setForeground(texto)  # a cor do tema, com fundo escolhido para contrastar
                 alvos = self._alvos(lado, alvo)
-                if cor == COR_HOVER and len(alvos) > _MAX_HOVER_GRUPO:
+                if cor == cor_hover and len(alvos) > _MAX_HOVER_GRUPO:
                     alvos = [c for c in alvos if c == alvo]
                 for c in alvos:
                     for ini, fim in self._mapa[lado][c]:

@@ -111,3 +111,47 @@ def test_final_busca_de_alvos_em_nota_grande_e_rapida(qtbot):  # Important 3
     assert time.perf_counter() - t0 < 0.1
     assert a._alvos("xml", "/NFe/infNFe/det[500]") and chave in a._alvos("danfe", chave)
     assert not a._alvos("xml", "/NFe/infNFe/det[5")  # prefixo textual não é ancestral
+
+
+def _contraste(c1, c2):
+    def lum(c):
+        def f(v):
+            v /= 255
+            return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+        return 0.2126 * f(c.red()) + 0.7152 * f(c.green()) + 0.0722 * f(c.blue())
+    a, b = sorted((lum(c1), lum(c2)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+def test_destaque_legivel_em_tema_claro_e_escuro(qtbot):
+    from PySide6.QtGui import QPalette
+    from PySide6.QtWidgets import QApplication
+    dados = _completa()
+    chave = _vnf(dados)
+    for texto, base in (("#e8e8e8", "#1e1e1e"), ("#202020", "#ffffff")):
+        pal = QPalette(QApplication.palette())
+        pal.setColor(QPalette.Text, QColor(texto))
+        pal.setColor(QPalette.Base, QColor(base))
+        a = AbaEspelho()
+        qtbot.addWidget(a)
+        a.setPalette(pal)
+        a.resize(1300, 800)
+        a.show()
+        a.mostrar(dados)
+        a.passar_mouse(chave, origem="danfe")
+        for browser in (a.xml, a.espelho):
+            sels = browser.extraSelections()
+            assert sels
+            for s in sels:
+                fmt = s.format
+                assert fmt.foreground().color() == QColor(texto)
+                assert _contraste(fmt.foreground().color(), fmt.background().color()) >= 4.5
+
+
+def test_xml_usa_a_fonte_do_programa(qtbot):
+    a = _aba(qtbot, _completa())
+    assert a.xml.font().family() == a.espelho.font().family()
+    assert a.xml.document().defaultFont().family() == a.font().family()
+    from validador.espelho import xml_formatado
+    html, _ = xml_formatado(_completa())
+    assert "<pre" not in html and "Consolas" not in html and "monospace" not in html
