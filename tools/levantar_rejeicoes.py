@@ -23,7 +23,17 @@ FONTES = [
     ("NT2026.007", "NT 2026.007 (NF-e sem IE)", "1.11", None),
     ("NT_2026.008", "NT 2026.008 (valor liquido RTC)", "1.02", None),
 ]
-IMPLEMENTADOS = {"207", "225", "236", "273", "297", "298", "502", "564", "610", "629"}
+def _implementados() -> set[str]:
+    """Códigos que as regras do aplicativo realmente emitem (lidos do próprio aplicativo, via venv)."""
+    import subprocess
+    raiz = Path(__file__).resolve().parent.parent
+    py = raiz / ".venv" / "Scripts" / "python.exe"
+    saida = subprocess.run([str(py), "-m", "validador.cli", "cobertura", "--listar", "implementada"],
+                           capture_output=True, text=True, encoding="utf-8", cwd=raiz, check=True).stdout
+    return {l.split()[0] for l in saida.splitlines() if l.strip() and l.split()[0].isdigit()}
+
+
+IMPLEMENTADOS = _implementados()
 ONLINE = re.compile(
     r"cadastr|duplicidade|n[ãa]o consta|credenciad|situa[çc][ãa]o|habilitad|consulta|"
     r"cancelad|denegad|inutiliz|prazo|webservice|web service|certificado|lcr|revogad|"
