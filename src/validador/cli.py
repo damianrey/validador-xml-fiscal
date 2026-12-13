@@ -60,6 +60,23 @@ def _base(_: argparse.Namespace) -> int:
     return 0
 
 
+def _cobertura(args) -> int:
+    from collections import Counter
+
+    from .base.rejeicoes import catalogo_nfe, cobertura
+    itens = cobertura()
+    cont = Counter(e for _, e in itens)
+    for estado in ("implementada", "pendente", "fora_do_escopo"):
+        print(f"{estado}: {cont.get(estado, 0)}")
+    print(f"total: {len(itens)}")
+    if args.listar:
+        cat = catalogo_nfe()
+        for cod, estado in itens:
+            if estado == args.listar:
+                print(f"{cod}  {cat[cod].mensagem[:100]}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for fluxo in (sys.stdout, sys.stderr):
         try:
@@ -75,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     v.set_defaults(func=_validar)
     b = sub.add_parser("base", help="lista os pacotes de schemas instalados")
     b.set_defaults(func=_base)
+    c = sub.add_parser("cobertura", help="cobertura das rejeições da NF-e (catálogo × regras)")
+    c.add_argument("--listar", choices=("implementada", "pendente", "fora_do_escopo"))
+    c.set_defaults(func=_cobertura)
     try:
         args = ap.parse_args(argv)
     except SystemExit as e:

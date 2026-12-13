@@ -10,6 +10,9 @@ from typing import TypeVar
 
 from lxml import etree
 
+import re
+
+from ..base.rejeicoes import catalogo_nfe
 from ..base.tabelas import Tabelas
 from ..core.achado import Achado, Camada, Severidade
 from ..core.documento import DocumentoFiscal
@@ -54,6 +57,16 @@ class ContextoRegra:
             regra_id=self.meta.id)
 
 
+    def achado_rejeicao(self, codigo: str, el: etree._Element | None = None, *,
+                        detalhe: str | None = None, **variaveis) -> Achado:
+        """Achado com a mensagem do catálogo; `[nItem: 999]`, `[nOcor:nnn]` etc. recebem as variáveis
+        informadas (ex.: nItem=3). Sem variável, o marcador é removido."""
+        msg = catalogo_nfe()[codigo].mensagem
+        for nome in ("nItem", "nOcor"):
+            valor = variaveis.get(nome)
+            msg = re.sub(rf"\[{nome}:\s*[9n]+\]", f"[{nome}: {valor}]" if valor is not None else "", msg)
+        return self.achado(re.sub(r"\s+", " ", msg).strip(), el, detalhe)
+
     def aviso(self, mensagem: str, el: etree._Element | None = None) -> Achado:
         """Achado AVISO sem código de rejeição (regra não conclusiva para este documento)."""
         return Achado(
@@ -70,6 +83,8 @@ REGRAS: list[tuple[MetaRegra, FuncaoRegra]] = []
 def regra(*, id: str, codigo_rejeicao: str | None, documentos, modelos,
           vigencia: tuple[date, date | None], fonte: str,
           severidade: Severidade = Severidade.ERRO, ordem: int = 500):
+    if codigo_rejeicao is not None and codigo_rejeicao not in catalogo_nfe():
+        raise ValueError(f"Código de rejeição {codigo_rejeicao} da regra {id} não existe no catálogo")
     meta = MetaRegra(id, codigo_rejeicao, frozenset(documentos), frozenset(modelos),
                      vigencia, fonte, severidade, ordem)
 
