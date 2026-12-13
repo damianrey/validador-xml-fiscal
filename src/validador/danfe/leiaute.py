@@ -197,10 +197,10 @@ def _quadros() -> dict[str, QuadroFixo]:
     return d
 
 
-_FRACOES = (("CÓD. PROD.", 0.50), ("DESCRIÇÃO DOS PRODUTOS / SERVIÇOS", 5.70), ("NCM/SH", 0.75),
-            ("CST", 0.60), ("CFOP", 0.85), ("UNID.", 1.00), ("QUANT.", 1.40),
-            ("VALOR UNITÁRIO", 1.75), ("VALOR TOTAL", 1.85), ("B.CALC.ICMS", 1.30),
-            ("VALOR ICMS", 1.45), ("VALOR I.P.I.", 1.40), ("ALÍQ. ICMS", 0.75), ("ALÍQ. IPI", 0.75))
+_FRACOES = (("CÓD. PROD.", 1.20), ("DESCRIÇÃO DOS PRODUTOS / SERVIÇOS", 4.30), ("NCM/SH", 1.00),
+            ("CST", 0.60), ("CFOP", 0.80), ("UNID.", 0.70), ("QUANT.", 1.30),
+            ("VALOR UNITÁRIO", 1.50), ("VALOR TOTAL", 1.50), ("B.CALC.ICMS", 1.30),
+            ("VALOR ICMS", 1.20), ("VALOR I.P.I.", 1.10), ("ALÍQ. ICMS", 1.00), ("ALÍQ. IPI", 1.00))
 _ALINH = ("e", "e", "c", "c", "c", "c", "d", "d", "d", "d", "d", "d", "d", "d")
 
 
