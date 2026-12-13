@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from bisect import bisect_left
 from collections import OrderedDict
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, Signal
@@ -65,6 +66,7 @@ class AbaEspelho(QWidget):
         self._mapa: dict[str, dict[str, list[tuple[int, int]]]] = {"espelho": {}, "xml": {}}
         self._dicas: dict[str, str] = {}
         self._chaves_danfe: set[str] = set()
+        self._ordenadas: dict[str, list[str]] = {}
         self.modo = "danfe"
         self._hover: str | None = None
         self._achado: str | None = None
@@ -86,6 +88,7 @@ class AbaEspelho(QWidget):
             self._dicas = {}
             self.danfe.carregar(None)
             self._chaves_danfe = set()
+            self._ordenadas = {}
             self._definir_modo("danfe")
             self.mostrar_aviso(mensagem or "Não foi possível ler o XML.")
             return
@@ -94,6 +97,8 @@ class AbaEspelho(QWidget):
             self._browsers[lado].setDocument(docs[lado])
         self.danfe.definir_paginas(paginas)
         self._chaves_danfe = self.danfe.chaves_presentes()
+        self._ordenadas = {"espelho": sorted(self._mapa["espelho"]), "xml": sorted(self._mapa["xml"]),
+                           "danfe": sorted(self._chaves_danfe)}
         self._definir_modo("danfe" if paginas else "espelho")
         self.mostrar_aviso(mensagem)
         self._pintar()
@@ -203,8 +208,12 @@ class AbaEspelho(QWidget):
     def _alvos(self, lado: str, alvo: str | None) -> list[str]:
         if not alvo:
             return []
-        fonte = self._chaves_danfe if lado == "danfe" else self._mapa[lado]
-        return [c for c in fonte if _casa(c, alvo)]
+        lst = self._ordenadas.get(lado, [])
+        achados = lst[bisect_left(lst, alvo + "/"):bisect_left(lst, alvo + "0")]
+        k = bisect_left(lst, alvo)
+        if k < len(lst) and lst[k] == alvo:
+            achados.insert(0, alvo)
+        return achados
 
     def _lados_ativos(self) -> tuple[str, ...]:
         return ("danfe", "xml") if self.modo == "danfe" else ("espelho", "xml")

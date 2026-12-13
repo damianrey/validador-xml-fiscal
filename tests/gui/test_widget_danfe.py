@@ -144,3 +144,13 @@ def test_tema_escuro_papel_branco(qtbot):
     escuros = sum(1 for x in range(0, 840, 3) for y in range(0, 1188, 3)
                   if img.pixelColor(x, y).lightness() < 60)
     assert escuros > 50
+
+
+def test_final_rolar_ate_nao_mexe_se_ja_visivel(qtbot):  # Important 4
+    w = _w(qtbot, None, 900, 800)
+    w.definir_zoom(1.0)
+    chave = _chave_vnf()
+    ponto = w.posicao_de(chave)
+    assert 0 <= ponto.y() <= w.viewport().height()
+    w.rolar_ate(chave)
+    assert w.verticalScrollBar().value() == 0 and w.horizontalScrollBar().value() == 0

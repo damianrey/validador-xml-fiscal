@@ -94,3 +94,20 @@ def test_janela_titulo_da_aba(qtbot, amb, tmp_path):
         j.lista_arquivos.setCurrentIndex(m.index(i))
         esperado = "DANFE e XML" if j.aba_espelho.modo == "danfe" else "Espelho e XML"
         assert j.abas.tabText(1) == esperado
+
+
+def test_final_busca_de_alvos_em_nota_grande_e_rapida(qtbot):  # Important 3
+    import time
+    dados = montar_nfe(itens=tuple((Decimal(1), Decimal(10), Decimal(10), "5102")
+                                   for _ in range(990)))
+    a = _aba(qtbot, dados)
+    m = montar_danfe(dados)
+    chave = m.itens[500][8].chave
+    t0 = time.perf_counter()
+    for _ in range(200):
+        for lado in ("xml", "danfe", "espelho"):
+            a._alvos(lado, chave)
+            a._alvos(lado, "/NFe/infNFe/det[500]")
+    assert time.perf_counter() - t0 < 0.1
+    assert a._alvos("xml", "/NFe/infNFe/det[500]") and chave in a._alvos("danfe", chave)
+    assert not a._alvos("xml", "/NFe/infNFe/det[5")  # prefixo textual não é ancestral

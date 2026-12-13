@@ -1,6 +1,8 @@
 """Widget que desenha o DANFE (páginas A4 em memória) com hit-test por quadro."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QImage, QPainter, QPalette, QPen,
                            QWheelEvent)
@@ -22,6 +24,7 @@ _FAMILIAS = ["Arial", "Liberation Sans", "DejaVu Sans"]
 ZOOM_MIN, ZOOM_MAX = 0.25, 4.0
 
 
+@lru_cache(maxsize=64)
 def _fonte(pt: float, negrito: bool) -> QFont:
     f = QFont()
     f.setFamilies(_FAMILIAS)
@@ -180,9 +183,15 @@ class WidgetDanfe(QAbstractScrollArea):
         if not achados:
             return
         i, r = achados[0]
-        s = self._s()
-        alvo = _MARGEM_PX + i * (297.0 + _ESPACO_MM) * s + r.y * s
-        self.verticalScrollBar().setValue(max(0, int(alvo - self.viewport().height() / 3)))
+        s, o, vp = self._s(), self._origem(i), self.viewport()
+        topo = o.y() + r.y * s
+        esq = o.x() + r.x * s
+        if topo < 0 or topo + r.h * s > vp.height():  # só rola se o quadro não estiver à vista
+            sb = self.verticalScrollBar()
+            sb.setValue(max(0, sb.value() + int(topo - vp.height() / 3)))
+        if esq < 0 or esq + r.w * s > vp.width():
+            sb = self.horizontalScrollBar()
+            sb.setValue(max(0, sb.value() + int(esq - vp.width() / 3)))
 
     # ---------- mouse ----------
     def mouseMoveEvent(self, ev) -> None:  # noqa: N802

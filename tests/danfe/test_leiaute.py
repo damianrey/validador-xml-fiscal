@@ -162,3 +162,24 @@ def test_duplicatas_na_fatura():
     pag = paginar(montar_danfe(etree.tostring(raiz)), L)[0]
     textos = {r.texto: r.chave for r in pag.itens if r.id.startswith("dup")}
     assert {"001", "20/12/2026", "20,00"} <= set(textos) and all(textos.values())
+
+
+def test_final_medicao_usa_a_largura_realmente_desenhada():  # Important 1 e 2
+    larguras = {}
+
+    def espiao(texto, largura, fonte, negrito):
+        larguras.setdefault(texto, largura)
+        return 1
+
+    cod = "7891234567890123"
+    dados = _nota(1, desc="DESCRICAO LONGA")
+    raiz = etree.fromstring(dados)
+    raiz.xpath("//n:cProd", namespaces=N)[0].text = cod
+    m = montar_danfe(etree.tostring(raiz))
+    paginar(m, L, espiao)
+    assert abs(larguras["DESCRICAO LONGA"] - (L.colunas_produtos[1][1] - 2.0)) < 0.01
+    assert abs(larguras[cod] - (L.colunas_produtos[0][1] - 2.0)) < 0.01  # código também é medido
+    pag = paginar(m, L, _uma_linha)[0]
+    assert _por_id(pag, "item0")[0].estilo.multilinha
+    cpl = paginar(montar_danfe(_nota(1, cpl="texto")), L, espiao)[-1]
+    assert abs(larguras["texto"] - (L.quadros["inf_cpl"].w - 1.2)) < 0.01

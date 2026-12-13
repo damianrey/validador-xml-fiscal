@@ -67,6 +67,7 @@ class Leiaute:
     altura_linha_mm: float = 2.5
     padding_mm: float = 0.6
     altura_max_item_mm: float = 60.0
+    folga_celula_mm: float = 2.0    # o que o widget tira da largura da coluna ao desenhar o texto
     produtos_x: float = 2.5
     produtos_y: float = 178.7
     produtos_h: float = 67.7
@@ -239,9 +240,12 @@ def _cortar(texto: str, largura: float, max_linhas: int, estilo: Estilo, medir: 
     return texto[:lo].rstrip() + "…"
 
 
+_COLS_MULTILINHA = (0, 1)  # código e descrição quebram linha; as demais são de uma linha
+
+
 def _altura_item(linha, leiaute: Leiaute, medir: Medir) -> float:
-    larg = leiaute.colunas_produtos[1][1] - 1.0
-    n = medir(linha[1].exibido, larg, 6.0, False)
+    n = max(medir(linha[col].exibido, leiaute.colunas_produtos[col][1] - leiaute.folga_celula_mm,
+                  6.0, False) for col in _COLS_MULTILINHA)
     return min(max(n, 1) * leiaute.altura_linha_mm + leiaute.padding_mm,
                leiaute.altura_max_item_mm)
 
@@ -348,7 +352,7 @@ def _retangulo(id_, qd: QuadroFixo, modelo: DanfeModelo, dy: float, n: int, tota
                  est=Estilo(6.0, True, "c", False, "#c00000"))
     if id_ == "inf_cpl":
         linhas = max(1, int((h - 3.0) / 2.5))
-        return r(_cortar(cm.exibido, w - 1.0, linhas, qd.estilo, medir), cm.chave, cm.dica)
+        return r(_cortar(cm.exibido, w - 1.2, linhas, qd.estilo, medir), cm.chave, cm.dica)
     if id_ == "consulta":
         return r(_CONSULTA)
     if cm is not None:
@@ -391,7 +395,7 @@ def _produtos(modelo, leiaute: Leiaute, ini: int, fim: int, hs: list[float], box
         for col, cp in enumerate(linha):
             out.append(Retangulo(xs[col] + 0.4, y + 0.3, xs[col + 1] - xs[col] - 0.8, h - 0.3,
                                  "texto", f"item{col}", "", cp.exibido, cp.chave, cp.dica,
-                                 Estilo(6.0, False, _ALINH[col], col == 1)))
+                                 Estilo(6.0, False, _ALINH[col], col in _COLS_MULTILINHA)))
         y += h
     return out
 
