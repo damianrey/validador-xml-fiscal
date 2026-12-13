@@ -42,7 +42,7 @@ A4 mínimo; margens 0,2–0,8 cm; chave 44 dígitos em 11 grupos de 4; barras Co
 - **Canhoto entra** na primeira versão, com o texto padrão do MOC ("RECEBEMOS DE <emitente> OS PRODUTOS E/OU SERVIÇOS CONSTANTES DA NOTA FISCAL ELETRÔNICA INDICADA AO LADO", data de recebimento, identificação e assinatura do recebedor, NF-e Nº/Série).
 
 ## Calibração do leiaute
-O portal da NF-e não pôde ser lido por automação (loop de redirecionamento). Medidas em mm vêm do Anexo II do MOC (PDF oficial, obtido com autorização do usuário e mantido fora do repositório) e, na falta de trecho legível, do código aberto sped-da apenas como referência de medidas (sem copiar código). Tudo parametrizado numa única tabela em `leiaute.py`.
+Medidas obtidas: ver `2026-12-12-danfe-medidas-moc.md` (MOC 7.0, Anexo II). Histórico: o portal da NF-e não pôde ser lido por automação (loop de redirecionamento). Medidas em mm vêm do Anexo II do MOC (PDF oficial, obtido com autorização do usuário e mantido fora do repositório) e, na falta de trecho legível, do código aberto sped-da apenas como referência de medidas (sem copiar código). Tudo parametrizado numa única tabela em `leiaute.py`.
 
 ## Testes
 Qt-free: paginação (1 item, cabe exato, estoura, 990 itens), Code 128C (vetores conhecidos, DV), mapeamento quadro→chave (cada retângulo com valor tem chave que existe em `chaves_elementos`), marcas de homologação/sem protocolo, campos ausentes. GUI (offscreen): hit-test devolve a chave certa; hover do XML acende o retângulo; pintura de página renderizada para `QImage` não vazia; 990 itens pinta só páginas visíveis (contador de páginas pintadas). Comparação visual manual com DANFE real do ERP (não automatizável).
