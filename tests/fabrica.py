@@ -13,7 +13,7 @@ _UF_CUF = {"SP": "35", "RJ": "33", "RS": "43", "MG": "31"}
 
 
 def montar_chave(*, cuf="35", cnpj="11222333000181", modelo="55", serie="1", nnf="123",
-                 tp_emis="1", cnf="12345678", dh_emi="2026-11-10T10:00:00-03:00") -> str:
+                 tp_emis="1", cnf="87654321", dh_emi="2026-11-10T10:00:00-03:00") -> str:
     d = datetime.fromisoformat(dh_emi)
     base = (f"{cuf}{d:%y%m}{cnpj}{modelo.zfill(2)}{serie.zfill(3)}"
             f"{nnf.zfill(9)}{tp_emis}{cnf.zfill(8)}")
@@ -26,7 +26,7 @@ def _d(v: Decimal) -> str:
 
 
 def montar_nfe(*, cuf="35", cnpj="11222333000181", modelo="55", serie="1", nnf="123",
-               tp_emis="1", cnf="12345678", dh_emi="2026-11-10T10:00:00-03:00", tp_nf="1",
+               tp_emis="1", cnf="87654321", dh_emi="2026-11-10T10:00:00-03:00", tp_nf="1",
                uf_emit="SP", cmun_emit="3550308",
                itens=((Decimal("2"), Decimal("10.00"), Decimal("20.00"), "5102"),),
                v_prod=None, v_nf=None, chave=None, proc=False, envi=False,

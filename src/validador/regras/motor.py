@@ -31,6 +31,7 @@ class MetaRegra:
     fonte: str
     severidade: Severidade
     ordem: int
+    codigos: frozenset[str] = frozenset()  # demais rejeições que a regra pode emitir
 
 
 class CampoAusente(Exception):
@@ -61,11 +62,18 @@ class ContextoRegra:
                         detalhe: str | None = None, **variaveis) -> Achado:
         """Achado com a mensagem do catálogo; `[nItem: 999]`, `[nOcor:nnn]` etc. recebem as variáveis
         informadas (ex.: nItem=3). Sem variável, o marcador é removido."""
+        if codigo != self.meta.codigo_rejeicao and codigo not in self.meta.codigos:
+            raise ValueError(f"Regra {self.meta.id} não declara a rejeição {codigo}")
         msg = catalogo_nfe()[codigo].mensagem
         for nome in ("nItem", "nOcor"):
             valor = variaveis.get(nome)
             msg = re.sub(rf"\[{nome}:\s*[9n]+\]", f"[{nome}: {valor}]" if valor is not None else "", msg)
-        return self.achado(re.sub(r"\s+", " ", msg).strip(), el, detalhe)
+        return Achado(
+            self.meta.severidade, Camada.REGRA, re.sub(r"\s+", " ", msg).strip(), self.meta.fonte,
+            codigo_rejeicao=codigo, detalhe=detalhe,
+            xpath=self.doc.xpath_de(el) if el is not None else None,
+            linha=self.doc.linha_de(el) if el is not None else None,
+            regra_id=self.meta.id)
 
     def aviso(self, mensagem: str, el: etree._Element | None = None) -> Achado:
         """Achado AVISO sem código de rejeição (regra não conclusiva para este documento)."""
@@ -82,11 +90,12 @@ REGRAS: list[tuple[MetaRegra, FuncaoRegra]] = []
 
 def regra(*, id: str, codigo_rejeicao: str | None, documentos, modelos,
           vigencia: tuple[date, date | None], fonte: str,
-          severidade: Severidade = Severidade.ERRO, ordem: int = 500):
-    if codigo_rejeicao is not None and codigo_rejeicao not in catalogo_nfe():
-        raise ValueError(f"Código de rejeição {codigo_rejeicao} da regra {id} não existe no catálogo")
+          severidade: Severidade = Severidade.ERRO, ordem: int = 500, codigos: tuple[str, ...] = ()):
+    for c in (codigo_rejeicao, *codigos):
+        if c is not None and c not in catalogo_nfe():
+            raise ValueError(f"Código de rejeição {c} da regra {id} não existe no catálogo")
     meta = MetaRegra(id, codigo_rejeicao, frozenset(documentos), frozenset(modelos),
-                     vigencia, fonte, severidade, ordem)
+                     vigencia, fonte, severidade, ordem, frozenset(codigos))
 
     def decorador(func: FuncaoRegra) -> FuncaoRegra:
         if any(m.id == id for m, _ in REGRAS):

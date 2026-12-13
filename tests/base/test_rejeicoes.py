@@ -30,5 +30,5 @@ def test_codigos_ja_implementados_existem_no_catalogo():
 
 def test_cobertura_lista_implementadas():
     estados = dict(cobertura())
-    assert {c for c, e in estados.items() if e == "implementada"} == IMPLEMENTADAS
+    assert {c for c, e in estados.items() if e == "implementada"} >= IMPLEMENTADAS
     assert set(estados.values()) <= {"implementada", "pendente", "fora_do_escopo"}

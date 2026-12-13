@@ -56,6 +56,6 @@ def cobertura() -> list[tuple[str, str]]:
     """(codigo, estado): implementada | pendente | fora_do_escopo."""
     from ..regras import motor  # import tardio: evita ciclo com o motor
     motor.carregar_regras()
-    feitos = {m.codigo_rejeicao for m, _ in motor.REGRAS if m.codigo_rejeicao} | {"225", "297", "298"}
+    feitos = {c for m, _ in motor.REGRAS for c in (m.codigo_rejeicao, *m.codigos) if c} | {"225", "297", "298"}
     return [(c, "implementada" if c in feitos else ("pendente" if r.classe == "offline" else "fora_do_escopo"))
             for c, r in sorted(catalogo_nfe().items(), key=lambda x: int(x[0]))]
