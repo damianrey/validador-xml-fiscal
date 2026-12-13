@@ -44,6 +44,9 @@ A4 mínimo; margens 0,2–0,8 cm; chave 44 dígitos em 11 grupos de 4; barras Co
 ## Calibração do leiaute
 Medidas obtidas: ver `2026-12-12-danfe-medidas-moc.md` (MOC 7.0, Anexo II). Histórico: o portal da NF-e não pôde ser lido por automação (loop de redirecionamento). Medidas em mm vêm do Anexo II do MOC (PDF oficial, obtido com autorização do usuário e mantido fora do repositório) e, na falta de trecho legível, do código aberto sped-da apenas como referência de medidas (sem copiar código). Tudo parametrizado numa única tabela em `leiaute.py`.
 
+## Leiaute versionado (decisão do usuário)
+`leiaute.py` expõe `LEIAUTES: dict[str, Leiaute]` e `escolher_leiaute(modelo) -> str`. Esta versão entrega só `"moc7"` (MOC 7.0). A escolha é pelo conteúdo do XML: se a nota tem grupo `IBSCBS`/`IBSCBSTot`, o leiaute da NT 2026.010 (plano 7, não implementado agora; enquanto não existir, cai em `moc7`); senão `moc7`. Pintura, paginação e hover consomem só o `Leiaute` escolhido (sem medida fixa no código). Plano 7: baixar a NT 2026.010 (com autorização) e acrescentar a entrada. Pendente a verificar: vigência (fonte diz 01/12/2026; usuário cita 2027).
+
 ## Testes
 Qt-free: paginação (1 item, cabe exato, estoura, 990 itens), Code 128C (vetores conhecidos, DV), mapeamento quadro→chave (cada retângulo com valor tem chave que existe em `chaves_elementos`), marcas de homologação/sem protocolo, campos ausentes. GUI (offscreen): hit-test devolve a chave certa; hover do XML acende o retângulo; pintura de página renderizada para `QImage` não vazia; 990 itens pinta só páginas visíveis (contador de páginas pintadas). Comparação visual manual com DANFE real do ERP (não automatizável).
 
