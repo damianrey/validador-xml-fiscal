@@ -44,3 +44,13 @@ def test_db_embutido_esta_atualizado_com_os_csv(tmp_path):
     assert emb.fontes() == ext.fontes()
     assert any(f[0] == "ncm" and f[2] == "2026-12-13" for f in ext.fontes())
     assert ext.uf_do_municipio("3550308") == "SP"
+
+
+def test_db_embutido_nao_esta_defasado_em_relacao_aos_csv():
+    """Se falhar: rode `python tools/gerar_tabelas_db.py` e commite o tabelas.db."""
+    import csv
+    emb = {tab: n for tab, _f, _v, n in Tabelas(PASTA).fontes()}
+    for arq in PASTA.glob("*.csv"):
+        with arq.open(encoding="utf-8", newline="") as f:
+            linhas = sum(1 for _ in csv.reader(f, delimiter=";")) - 1
+        assert emb.get(arq.stem) == linhas, arq.name

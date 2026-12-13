@@ -1,6 +1,30 @@
 {
-  "uf": {"fonte": "IBGE (códigos de UF; 99=Exterior)", "vigencia": ""},
-  "municipios": {"fonte": "IBGE (códigos de município)", "vigencia": ""},
-  "ncm": {"fonte": "Siscomex/MDIC, Tabela NCM vigente (Resolução Gecex nº 926/2026)", "vigencia": "2026-12-13"},
-  "ncm_utrib_exportacao": {"fonte": "Siscomex, NCM x uTrib para Comércio Exterior", "vigencia": "2021-10-01"}
+  "uf": {
+    "fonte": "IBGE (códigos de UF; 99=Exterior)",
+    "vigencia": ""
+  },
+  "municipios": {
+    "fonte": "IBGE (códigos de município)",
+    "vigencia": ""
+  },
+  "ncm": {
+    "fonte": "Siscomex/MDIC, Tabela NCM vigente (Resolução Gecex nº 926/2026)",
+    "vigencia": "2026-12-13"
+  },
+  "ncm_utrib_exportacao": {
+    "fonte": "Siscomex, NCM x uTrib para Comércio Exterior",
+    "vigencia": "2021-10-01"
+  },
+  "cst_ibscbs": {
+    "fonte": "IT 2025.002 v1.71 (aba CST): indicadores por CST do IBS/CBS",
+    "vigencia": "2026-09-01"
+  },
+  "cclasstrib": {
+    "fonte": "IT 2025.002 v1.71 (aba cClass): classificação tributária do IBS/CBS",
+    "vigencia": "2026-09-01"
+  },
+  "cred_pres": {
+    "fonte": "IT 2025.002 v1.70: crédito presumido (cCredPres)",
+    "vigencia": "2026-06-01"
+  }
 }

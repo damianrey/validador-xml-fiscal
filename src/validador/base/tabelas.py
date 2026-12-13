@@ -70,6 +70,16 @@ class Tabelas:
     def uf_do_municipio(self, cmun: str) -> str | None:
         return self._um("SELECT uf FROM municipios WHERE cmun=?", cmun)
 
+    def linha(self, tabela: str, chave: str) -> dict[str, str] | None:
+        """Linha da tabela cuja 1ª coluna é `chave`, como dicionário (ou None). Só para tabelas embutidas."""
+        cur = self._con.execute(f'SELECT * FROM "{tabela}" WHERE rowid = (SELECT rowid FROM "{tabela}" '
+                                f'WHERE "{self._primeira(tabela)}"=? LIMIT 1)', (chave,))
+        r = cur.fetchone()
+        return dict(zip((c[0] for c in cur.description), r)) if r else None
+
+    def _primeira(self, tabela: str) -> str:
+        return self._con.execute(f'PRAGMA table_info("{tabela}")').fetchall()[0][1]
+
     def total(self, tabela: str) -> int:
         return self._um("SELECT linhas FROM meta WHERE tabela=?", tabela) or 0
 
