@@ -23,7 +23,7 @@ from ..relatorio import gerar_html, trecho_xml
 from ..versao import VERSAO_APP
 from ..validador import Ambiente, indicador_base
 from ..base.importador import ErroImportacao
-from .aba_espelho import AbaEspelho
+from .aba_espelho import AbaEspelho, cores_destaque
 from .dialogos import DialogoSobre, GerenciarBase, perguntar_vigencia
 from .exportar import exportar_html, exportar_pdf
 from .modelos import FiltroAchados, ModeloAchados, ModeloArquivos
@@ -489,17 +489,18 @@ class JanelaPrincipal(QMainWindow):
             partes.append(f"<p>Linha {a.linha}</p>" + self._html_trecho(res.caminho, a.linha))
         self.detalhe.setHtml("".join(partes))
 
-    @staticmethod
-    def _html_trecho(caminho: Path, linha: int) -> str:
+    def _html_trecho(self, caminho: Path, linha: int) -> str:
         try:
             trecho = trecho_xml(caminho.read_bytes(), linha)
         except OSError:
             trecho = []
         if not trecho:
             return "<p><i>Trecho indisponível (arquivo alterado ou removido).</i></p>"
+        destaque, _achado, _fixo, texto = cores_destaque(self.palette())
         corpo = "".join(
             f'<tr><td align="right">{n}&nbsp;</td>'
-            f'<td{" bgcolor=\"#ffe9a8\"" if d else ""}><tt>{escape(t)}</tt></td></tr>'
+            + (f'<td bgcolor="{destaque}"><font color="{texto}"><tt>{escape(t)}</tt></font></td></tr>'
+               if d else f"<td><tt>{escape(t)}</tt></td></tr>")
             for n, t, d in trecho)
         return f'<table cellspacing="0" cellpadding="2">{corpo}</table>'
 

@@ -184,3 +184,58 @@ def test_xml_com_cores_diferentes_para_tags_e_valores(qtbot):
         assert tag != valor
         for cor in (tag, valor):
             assert _contraste(QColor(cor), QColor(base)) >= 3.0, (cor, base)
+
+
+def test_fixar_destaque_por_clique_nos_dois_lados(qtbot):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    dados = _completa()
+    a = _aba(qtbot, dados)
+    chave = _vnf(dados)
+    # clique no DANFE fixa, e o destaque continua depois do mouse sair
+    a.danfe.clicado.emit(chave)
+    assert chave in a.destaques("xml", "fixo") and chave in a.destaques("danfe", "fixo")
+    a.passar_mouse(None)
+    assert chave in a.destaques("xml", "fixo")
+    px, py = round((167.5 + 2) * 4), round((136.3 + 7) * 4)
+    assert a.danfe.pagina_para_imagem(0).pixelColor(px, py) == QColor("#bcd9ff")
+    # novo clique no mesmo campo desafixa; clique em outro troca
+    a.danfe.clicado.emit(chave)
+    assert not a.destaques("xml", "fixo")
+    outra = montar_danfe(dados).campos["w_prod"].chave
+    a.danfe.clicado.emit(chave)
+    a.danfe.clicado.emit(outra)
+    assert a.destaques("xml", "fixo") == {outra}
+    a.danfe.clicado.emit(None)  # clique em área vazia solta
+    assert not a.destaques("xml", "fixo")
+    # clique no XML (grupo) fixa o grupo inteiro
+    from PySide6.QtGui import QTextCursor
+    total = next(c for c in a._mapa["xml"] if c.endswith("/infNFe/total"))
+    ini, _ = a.intervalos("xml", total)[0]
+    cur = QTextCursor(a.xml.document())
+    cur.setPosition(ini + 2)
+    a.xml.setTextCursor(cur)
+    ponto = a.xml.cursorRect(cur).center()
+    QTest.mouseClick(a.xml.viewport(), Qt.LeftButton, pos=ponto)
+    assert total in a.destaques("xml", "fixo") and chave in a.destaques("danfe", "fixo")
+    a.mostrar(_completa())
+    assert not a.destaques("xml", "fixo")  # nova nota solta o destaque fixo
+
+
+def test_trecho_do_detalhe_legivel_no_tema_escuro(qtbot, amb, tmp_path):
+    from PySide6.QtGui import QPalette
+    from validador.config import Config
+    f = tmp_path / "a.xml"
+    f.write_bytes(montar_nfe())
+    j = JanelaPrincipal(amb, Config(), None, fabrica_ambiente=lambda: amb, trabalhadores=0)
+    qtbot.addWidget(j)
+    pal = QPalette(j.palette())
+    pal.setColor(QPalette.Text, QColor("#e8e8e8"))
+    pal.setColor(QPalette.Base, QColor("#1e1e1e"))
+    j.setPalette(pal)
+    html = j._html_trecho(f, 1)
+    assert "#ffe9a8" not in html.lower() and 'color="#e8e8e8"' in html.lower()
+    claro = QPalette(j.palette())
+    claro.setColor(QPalette.Text, QColor("#202020"))
+    j.setPalette(claro)
+    assert "#ffe9a8" in j._html_trecho(f, 1).lower()

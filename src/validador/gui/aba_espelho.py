@@ -18,6 +18,16 @@ COR_HOVER = "#ffe9a8"
 COR_ACHADO = "#f8d0d6"
 COR_HOVER_ESCURO = "#6b5500"
 COR_ACHADO_ESCURO = "#7a2a3a"
+COR_FIXO_ESCURO = "#1f4f7a"
+COR_FIXO = "#bcd9ff"
+
+
+def cores_destaque(p: QPalette) -> tuple[str, str, str, str]:
+    """(hover, achado, fixo, texto) para o tema da paleta: fundo escolhido para contrastar."""
+    texto = p.color(QPalette.Text)
+    if texto.lightness() > 128:  # texto claro = tema escuro
+        return COR_HOVER_ESCURO, COR_ACHADO_ESCURO, COR_FIXO_ESCURO, texto.name()
+    return COR_HOVER, COR_ACHADO, COR_FIXO, texto.name()
 COR_AVISO = "#d08b00"
 LADOS = ("espelho", "xml", "danfe")
 _CACHE_MAX = 8
@@ -51,6 +61,7 @@ class AbaEspelho(QWidget):
             b.viewport().setProperty("lado", lado)
         self.danfe = WidgetDanfe()
         self.danfe.hover_mudou.connect(lambda ch: self.passar_mouse(ch, origem="danfe"))
+        self.danfe.clicado.connect(lambda ch: self.alternar_fixo(ch, origem="danfe"))
         self.esq = QStackedWidget()
         self.esq.addWidget(self.espelho)
         self.esq.addWidget(self.danfe)
@@ -71,6 +82,7 @@ class AbaEspelho(QWidget):
         self._ordenadas: dict[str, list[str]] = {}
         self.modo = "danfe"
         self._hover: str | None = None
+        self._fixo: str | None = None
         self._achado: str | None = None
         self._cache: OrderedDict = OrderedDict()
 
@@ -80,7 +92,7 @@ class AbaEspelho(QWidget):
         self.aviso.setVisible(bool(texto))
 
     def mostrar(self, conteudo: bytes | None, mensagem: str = "") -> None:
-        self._hover = self._achado = None
+        self._hover = self._achado = self._fixo = None
         estado = self._estado(conteudo) if conteudo else None
         if estado is None:
             for b in self._browsers.values():
@@ -226,7 +238,8 @@ class AbaEspelho(QWidget):
         return ("danfe", "xml") if self.modo == "danfe" else ("espelho", "xml")
 
     def destaques(self, lado: str, tipo: str) -> set[str]:
-        return set(self._alvos(lado, self._hover if tipo == "hover" else self._achado))
+        alvo = {"hover": self._hover, "achado": self._achado, "fixo": self._fixo}[tipo]
+        return set(self._alvos(lado, alvo))
 
     def tooltip_para(self, lado: str, chave: str) -> str:
         if lado == "danfe":
@@ -247,6 +260,15 @@ class AbaEspelho(QWidget):
             for lado in self._lados_ativos():
                 if lado != origem and len(self._alvos(lado, chave)) <= _MAX_HOVER_GRUPO:
                     self._rolar_ate(lado, chave)
+
+    def alternar_fixo(self, chave: str | None, origem: str | None = None) -> None:
+        """Clique num campo/grupo fixa o destaque; no mesmo de novo (ou no vazio) solta."""
+        self._fixo = None if chave is None or chave == self._fixo else chave
+        self._pintar()
+        if self._fixo:
+            for lado in self._lados_ativos():
+                if lado != origem and len(self._alvos(lado, self._fixo)) <= _MAX_HOVER_GRUPO:
+                    self._rolar_ate(lado, self._fixo)
 
     def destacar_achado(self, xpath: str | None) -> str:
         self._achado = None
@@ -283,18 +305,17 @@ class AbaEspelho(QWidget):
         b.ensureCursorVisible()
 
     def _pintar(self) -> None:
-        texto = self.palette().color(QPalette.Text)
-        escuro = texto.lightness() > 128  # texto claro = tema escuro: fundo de destaque escuro
-        cor_hover = COR_HOVER_ESCURO if escuro else COR_HOVER
-        cor_achado = COR_ACHADO_ESCURO if escuro else COR_ACHADO
+        cor_hover, cor_achado, cor_fixo, nome_texto = cores_destaque(self.palette())
+        texto = QColor(nome_texto)
         for lado, b in self._browsers.items():
             sels = []
-            for alvo, cor in ((self._achado, cor_achado), (self._hover, cor_hover)):
+            for alvo, cor, limitar in ((self._fixo, cor_fixo, True), (self._achado, cor_achado, False),
+                                       (self._hover, cor_hover, True)):
                 fmt = QTextCharFormat()
                 fmt.setBackground(QColor(cor))
                 fmt.setForeground(texto)  # a cor do tema, com fundo escolhido para contrastar
                 alvos = self._alvos(lado, alvo)
-                if cor == cor_hover and len(alvos) > _MAX_HOVER_GRUPO:
+                if limitar and len(alvos) > _MAX_HOVER_GRUPO:
                     alvos = [c for c in alvos if c == alvo]
                 for c in alvos:
                     for ini, fim in self._mapa[lado][c]:
@@ -309,7 +330,10 @@ class AbaEspelho(QWidget):
         hover = self._alvos("danfe", self._hover)
         if len(hover) > _MAX_HOVER_GRUPO:
             hover = [c for c in hover if c == self._hover]
-        self.danfe.set_destaques(set(hover), set(self._alvos("danfe", self._achado)))
+        fixo = self._alvos("danfe", self._fixo)
+        if len(fixo) > _MAX_HOVER_GRUPO:
+            fixo = [c for c in fixo if c == self._fixo]
+        self.danfe.set_destaques(set(hover), set(self._alvos("danfe", self._achado)), set(fixo))
 
     # ---------- mouse ----------
     def eventFilter(self, obj: QObject, ev: QEvent) -> bool:
@@ -325,6 +349,8 @@ class AbaEspelho(QWidget):
                                       self.tooltip_para(lado, chave), obj)
                 else:
                     QToolTip.hideText()
+            elif ev.type() == QEvent.MouseButtonPress and ev.button() == Qt.LeftButton:
+                self.alternar_fixo(self.chave_em(lado, ev.position().toPoint()), origem=lado)
             elif ev.type() == QEvent.Leave and self._hover is not None:
                 self.passar_mouse(None)
         return super().eventFilter(obj, ev)

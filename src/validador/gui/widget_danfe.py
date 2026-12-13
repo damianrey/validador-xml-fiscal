@@ -15,6 +15,7 @@ from ..danfe.modelo import DanfeModelo
 
 COR_HOVER = "#ffe9a8"
 COR_ACHADO = "#f8d0d6"
+COR_FIXO = "#bcd9ff"
 PX_POR_MM = 96 / 25.4  # zoom 1.0
 _MARGEM_PX = 12
 _ESPACO_MM = 4.0
@@ -44,6 +45,7 @@ def _medir_qt(texto: str, largura_mm: float, fonte_pt: float, negrito: bool) -> 
 
 class WidgetDanfe(QAbstractScrollArea):
     hover_mudou = Signal(object)
+    clicado = Signal(object)  # chave do quadro clicado (None = área vazia)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -53,6 +55,7 @@ class WidgetDanfe(QAbstractScrollArea):
         self._zoom: float | None = None
         self._hover: set[str] = set()
         self._achado: set[str] = set()
+        self._fixo: set[str] = set()
         self._chave_hover: str | None = None
         self.paginas_pintadas = 0
         self.viewport().setMouseTracking(True)
@@ -75,6 +78,7 @@ class WidgetDanfe(QAbstractScrollArea):
         self._por_chave = {}
         self._hover = set()
         self._achado = set()
+        self._fixo = set()
         self._chave_hover = None
         for i, pag in enumerate(self._paginas):
             com = [r for r in pag.itens if r.chave and r.tipo != "marca"]
@@ -86,9 +90,10 @@ class WidgetDanfe(QAbstractScrollArea):
     def chaves_presentes(self) -> set[str]:
         return set(self._por_chave)
 
-    def set_destaques(self, hover: set[str], achado: set[str]) -> None:
+    def set_destaques(self, hover: set[str], achado: set[str], fixo: set[str] = frozenset()) -> None:
         self._hover = set(hover)
         self._achado = set(achado)
+        self._fixo = set(fixo)
         self.viewport().update()
 
     # ---------- zoom e geometria ----------
@@ -205,6 +210,11 @@ class WidgetDanfe(QAbstractScrollArea):
         else:
             QToolTip.hideText()
 
+    def mousePressEvent(self, ev) -> None:  # noqa: N802
+        if ev.button() == Qt.LeftButton:
+            self.clicado.emit(self.chave_em(ev.position().toPoint()))
+        super().mousePressEvent(ev)
+
     def leaveEvent(self, ev) -> None:  # noqa: N802
         if self._chave_hover is not None:
             self._chave_hover = None
@@ -248,6 +258,8 @@ class WidgetDanfe(QAbstractScrollArea):
             return COR_HOVER
         if r.chave and r.chave in self._achado:
             return COR_ACHADO
+        if r.chave and r.chave in self._fixo:
+            return COR_FIXO
         return None
 
     def _pintar_retangulo(self, p: QPainter, r: Retangulo) -> None:
