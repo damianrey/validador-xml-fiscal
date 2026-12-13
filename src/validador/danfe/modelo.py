@@ -91,8 +91,11 @@ def montar_danfe(conteudo: bytes) -> DanfeModelo | None:
     ender_d = _um(dest, "n:enderDest")
     campos: dict[str, Campo] = {}
 
+    campos["emit_nome"] = c(emit, "n:xNome", "Razão social do emitente")
+    campos["numero"] = c(ide, "n:nNF", "Número")
+    campos["serie"] = c(ide, "n:serie", "Série")
+    campos["tpnf"] = c(ide, "n:tpNF", "Tipo de operação")
     campos["emitente"] = composto(emit, [
-        t(emit, "n:xNome"),
         ", ".join(x for x in (t(ender_e, "n:xLgr"), t(ender_e, "n:nro"),
                               t(ender_e, "n:xCpl")) if x),
         " - ".join(x for x in (t(ender_e, "n:xBairro"), t(ender_e, "n:CEP", f.cep)) if x),

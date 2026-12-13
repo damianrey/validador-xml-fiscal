@@ -25,7 +25,8 @@ def test_chaves_existem_no_xml():
 def test_valores_formatados():
     m = montar_danfe(_completa())
     assert m.campos["w_nf"].bruto == "20.00" and m.campos["w_nf"].exibido == "20,00"
-    assert "EMPRESA TESTE LTDA" in m.campos["emitente"].exibido
+    assert m.campos["emit_nome"].exibido == "EMPRESA TESTE LTDA"
+    assert "Rua A" in m.campos["emitente"].exibido and m.campos["numero"].exibido == "123"
     assert m.campos["dest_cnpj"].exibido == "123.456.789-09"
     assert len(m.itens) == 1 and len(m.itens[0]) == 14
     assert m.itens[0][1].exibido == "Produto 1"
