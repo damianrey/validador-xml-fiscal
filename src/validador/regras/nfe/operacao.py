@@ -10,9 +10,8 @@ _VIG = (date(2010, 1, 1), None)
 _DOCS, _MODELOS = {"nfe"}, {55, 65}
 
 
-@regra(id="NFE-CFOP-TPNF", codigo_rejeicao=None, documentos=_DOCS, modelos=_MODELOS,
-       vigencia=_VIG, fonte="MOC 7.0 Anexo I – CFOP × tpNF (código a confirmar)",
-       severidade=Severidade.AVISO, ordem=400)
+@regra(id="NFE-CFOP-TPNF", codigo_rejeicao=None, codigos=("518", "519"), documentos=_DOCS,
+       modelos=_MODELOS, vigencia=_VIG, fonte="MOC 7.0 Anexo I I08-10/I08-20", ordem=400)
 def cfop_x_tpnf(ctx: ContextoRegra):
     tp = exigir(ctx.doc.texto("n:ide/n:tpNF"))
     for n, det in enumerate(ctx.doc.todos("n:det"), 1):
@@ -22,9 +21,9 @@ def cfop_x_tpnf(ctx: ContextoRegra):
             continue
         item = det.get("nItem") or n
         if tp == "0" and cfop[0] in "567":
-            yield ctx.achado(f"Item {item}: CFOP de saída ({cfop}) em nota de entrada", el)
+            yield ctx.achado_rejeicao("519", el, nItem=item)
         elif tp == "1" and cfop[0] in "123":
-            yield ctx.achado(f"Item {item}: CFOP de entrada ({cfop}) em nota de saída", el)
+            yield ctx.achado_rejeicao("518", el, nItem=item)
 
 
 @regra(id="NFE-EMIT-CMUN-UF", codigo_rejeicao="273", documentos=_DOCS, modelos=_MODELOS,

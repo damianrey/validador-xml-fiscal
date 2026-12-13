@@ -13,6 +13,7 @@ _VIG = (date(2010, 1, 1), None)
 _TOL = Decimal("0.01")
 _ZERO = Decimal("0")
 _CFOP_NFCE = {"5101", "5102", "5103", "5104", "5115"}
+_CFOP_NFCE_ST = {"5405", "5656", "5667"}
 
 
 def _nome(el: etree._Element) -> str:
@@ -199,7 +200,11 @@ def icms_nfce(ctx: ContextoRegra):
             yield ctx.achado_rejeicao("385", g, nItem=n)
         if cst in ("00", "20", "40", "41", "90") and cfop not in _CFOP_NFCE:
             yield ctx.achado_rejeicao("382", g, nItem=n)
+        if cst == "60" and cfop not in _CFOP_NFCE_ST:
+            yield ctx.achado_rejeicao("382", g, nItem=n)
         if csosn in ("102", "103", "300", "400", "900") and cfop not in _CFOP_NFCE:
+            yield ctx.achado_rejeicao("386", g, nItem=n)
+        if csosn == "500" and cfop not in _CFOP_NFCE_ST:
             yield ctx.achado_rejeicao("386", g, nItem=n)
         if csosn is not None and csosn not in ("102", "103", "300", "400", "500", "900"):
             yield ctx.achado_rejeicao("383", g, nItem=n)  # 900 aceito (critério da UF, MOC N12a-20)
