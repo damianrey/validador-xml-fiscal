@@ -154,3 +154,14 @@ def test_final_rolar_ate_nao_mexe_se_ja_visivel(qtbot):  # Important 4
     assert 0 <= ponto.y() <= w.viewport().height()
     w.rolar_ate(chave)
     assert w.verticalScrollBar().value() == 0 and w.horizontalScrollBar().value() == 0
+
+
+def test_roda_do_mouse_rola_rapido(qtbot):
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QWheelEvent
+    w = _w(qtbot, _nota(300), 800, 600)
+    ev = QWheelEvent(QPointF(50, 50), QPointF(50, 50), QPoint(0, 0), QPoint(0, -120),
+                     Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False)
+    w.wheelEvent(ev)
+    assert w.verticalScrollBar().value() >= 90  # ~1/6 da altura do viewport por clique
+    assert w.verticalScrollBar().singleStep() >= 30

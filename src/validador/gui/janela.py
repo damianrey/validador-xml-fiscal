@@ -499,8 +499,8 @@ class JanelaPrincipal(QMainWindow):
         destaque, _achado, _fixo, texto = cores_destaque(self.palette())
         corpo = "".join(
             f'<tr><td align="right">{n}&nbsp;</td>'
-            + (f'<td bgcolor="{destaque}"><font color="{texto}"><tt>{escape(t)}</tt></font></td></tr>'
-               if d else f"<td><tt>{escape(t)}</tt></td></tr>")
+            + (f'<td bgcolor="{destaque}"><font color="{texto}"><span style="white-space:pre">{escape(t)}</span></font></td></tr>'
+               if d else f'<td><span style="white-space:pre">{escape(t)}</span></td></tr>')
             for n, t, d in trecho)
         return f'<table cellspacing="0" cellpadding="2">{corpo}</table>'
 

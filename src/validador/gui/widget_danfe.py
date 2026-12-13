@@ -128,6 +128,8 @@ class WidgetDanfe(QAbstractScrollArea):
         vp = self.viewport()
         self.verticalScrollBar().setRange(0, max(0, int(self._altura_total() - vp.height())))
         self.verticalScrollBar().setPageStep(max(1, vp.height()))
+        self.verticalScrollBar().setSingleStep(40)  # a roda rola 3 passos (120 px) por clique
+        self.horizontalScrollBar().setSingleStep(40)
         larg = 210.0 * self._s() + 2 * _MARGEM_PX
         self.horizontalScrollBar().setRange(0, max(0, int(larg - vp.width())))
         self.horizontalScrollBar().setPageStep(max(1, vp.width()))

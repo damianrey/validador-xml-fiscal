@@ -239,3 +239,13 @@ def test_trecho_do_detalhe_legivel_no_tema_escuro(qtbot, amb, tmp_path):
     claro.setColor(QPalette.Text, QColor("#202020"))
     j.setPalette(claro)
     assert "#ffe9a8" in j._html_trecho(f, 1).lower()
+
+
+def test_trecho_do_detalhe_usa_a_fonte_do_programa(qtbot, amb, tmp_path):
+    from validador.config import Config
+    f = tmp_path / "a.xml"
+    f.write_bytes(montar_nfe())
+    j = JanelaPrincipal(amb, Config(), None, fabrica_ambiente=lambda: amb, trabalhadores=0)
+    qtbot.addWidget(j)
+    html = j._html_trecho(f, 1)
+    assert "<tt>" not in html and "monospace" not in html.lower() and "white-space:pre" in html
