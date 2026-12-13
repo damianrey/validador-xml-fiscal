@@ -48,7 +48,8 @@ def test_valor_ibs_municipio_1052_e_cbs_1069():
 def test_reducao_de_base_e_aliquota_efetiva_no_calculo():
     # vRedBCCBS reduz a base da CBS: (100 - 50) * 0,9% = 0,45
     ok = _item(extra_g="<gRedBC><vRedBCCBS>50.00</vRedBCCBS></gRedBC>", v_cbs="0.45")
-    assert rodar(_nota(ok, _tot(v_cbs="0.45")), RTC) == []
+    # (1308 é de outra regra: gRedBC sem bem móvel usado; aqui só o cálculo importa)
+    assert [a for a in rodar(_nota(ok, _tot(v_cbs="0.45")), RTC) if a.regra_id != "NFE-RTC-REDUCAO-BC"] == []
     # com gRed usa pAliqEfet: 0,9 * (1 - 0,4) = 0,54 -> vCBS 0,54
     red = ("<gRed><pRedAliq>40.00</pRedAliq><pAliqEfet>0.5400</pAliqEfet></gRed>")
     assert rodar(_nota(_item(extra_cbs=red, v_cbs="0.54"), _tot(v_cbs="0.54")), RTC) == []

@@ -663,7 +663,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1007 | CST do IBS/CBS informado não permite informação de redução de alíquota municipal [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1008 | Rejei ão:Notadecom ra overnamentalealí uota | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1009 | Não informado tipo de nota de débito | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
-| 1010 | NF-e com referenciamento de documento a | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1010 | NF-e com referenciamento de documento a | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1011 | Não é permitido uso do Imposto Seletivo para esta classificação da operação [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1012 | É exigido o uso do Imposto Seletivo para esta classificação da operação [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1013 | É exigido o uso do Imposto Seletivo para esta classificação da operação para este NCM [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -691,11 +691,11 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1035 | Valor da Alíquota Efetiva do IBS da UF calculado incorretamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1036 | Alíquota do IBS do Município inválida [nItem: | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1037 | Alíquota da CBS inválida [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1038 | DFeReferenciado não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1038 | DFeReferenciado não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1039 | nItem do DFeReferenciado informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1040 | Valor do Tributo Regular da UF difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1041 | Valor do IBS da UF difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1042 | NF-e com referenciamento a nível de item | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1042 | NF-e com referenciamento a nível de item | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1043 | Índice de mistura do Biocombustível inferior ao obrigatório para esta Classificação Tributária do IB | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1044 | CST do IBS/CBS informado obriga informação de diferimento Municipal [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1045 | Valor do Diferimento do Município difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
@@ -724,7 +724,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1069 | Valor da CBS difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1070 | Valor do IBS monofásico difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1071 | Valor da CBS monofásico difere do calculado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1072 | DFe/Item referenciado em duplicidade [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
+| 1072 | DFe/Item referenciado em duplicidade [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online | sim |
 | 1073 | Total de IS informado indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1074 | Não informado o grupo de redução de alíquota Municipal [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1075 | Total do Imposto Seletivo difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -774,7 +774,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1127 | Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1128 | Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 99 | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1129 | Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1130 | Mais de um documento fiscal referenciado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1130 | Mais de um documento fiscal referenciado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1131 | Grupo de transferência de crédito | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1132 | Grupo de transferência de crédito não | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1133 | Finalidade de Emissão da Nota Fiscal | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -815,15 +815,15 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1168 | Tipo de Nota de Débito ou Crédito | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1169 | Grupo de Ajuste de Competência informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1170 | Grupo de Ajuste de Competência não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1171 | Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1171 | Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1172 | Grupo de Estorno de Crédito informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1173 | Grupo de Estorno de Crédito não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
-| 1174 | Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1174 | Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1175 | Grupo de Crédito Presumido na Operação informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1176 | Total do IBS estornado difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1177 | Total da CBS estornada difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1179 | CFOP inválido para Nota Fiscal de devolução ou de retorno de mercadoria emitida por MEI [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1185 | Município do Emitente não pertence à área incentivada - CBS | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1185 | Município do Emitente não pertence à área incentivada - CBS | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1186 | Inscrição do emitente na Suframa com dígito verificador inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1187 | Grupo de Devolução da CBS informado indevidamente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1188 | Rejei ão:Percentualdedevolu ãodaCBSnão | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -831,7 +831,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1190 | Inscrição do emitente na Suframa não informado | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1191 | Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1192 | Número do processo na Suframa não informado [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1193 | Emitente das NFe Referenciadas deve ser o | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1193 | Emitente das NFe Referenciadas deve ser o | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1194 | Destinatário da NF-e deve ser igual ao | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1195 | Referenciado indevidamente DFe anterior em operação com ente governamental na operação de fornecimen | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1196 | Não referenciado DFe anterior em operação com ente governamental na operação de recebimento do pagam | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
@@ -918,45 +918,45 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1282 | Total Líquido não informado | NT 2026.008 (valor liquido RTC) | offline |  |
 | 1283 | Total Líquido difere do somatório dos itens | NT 2026.008 (valor liquido RTC) | offline |  |
 | 1289 | Tipo de nota de débito bloqueado | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
-| 1291 | CPF adicional do Emitente informado | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1292 | CPF adicional do Emitente inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1293 | CNPJ adicional do Emitente informado | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1294 | CNPJ adicional do Emitente inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1295 | Não é permitido o uso do Grupo de | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1296 | Grupo de informações de Contranota de | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1291 | CPF adicional do Emitente informado | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1292 | CPF adicional do Emitente inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1293 | CNPJ adicional do Emitente informado | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1294 | CNPJ adicional do Emitente inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1295 | Não é permitido o uso do Grupo de | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1296 | Grupo de informações de Contranota de | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1297 | Indicador do tipo de operação da contranota | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1298 | CNPJ Base ou CPF do Emitente da NF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1299 | CPF adicional do Destinatário informado | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1300 | CPF adicional do Destinatário inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1301 | CNPJ adicional do Destinatário informado | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1302 | CNPJ adicional do Destinatário inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1303 | Número do DPI não permitido na NFC-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1304 | Número do DPI inválido [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1305 | Grupo do Imposto de Importação não | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1306 | Indicador de Bem Móvel Usado não permitido | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1299 | CPF adicional do Destinatário informado | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1300 | CPF adicional do Destinatário inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1301 | CNPJ adicional do Destinatário informado | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1302 | CNPJ adicional do Destinatário inválido | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1303 | Número do DPI não permitido na NFC-e | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1304 | Número do DPI inválido [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1305 | Grupo do Imposto de Importação não | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1306 | Indicador de Bem Móvel Usado não permitido | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1307 | Grupo IBSCBS informado indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1308 | Grupo de Redução da Base de Cálculo | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1309 | Grupo de Redução da Base de Cálculo não | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1310 | Nenhum valor informado no Grupo de | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1311 | Valor da Redução da Base de Cálculo do | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1312 | Valor da Redução da Base de Cálculo da | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1308 | Grupo de Redução da Base de Cálculo | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1309 | Grupo de Redução da Base de Cálculo não | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1310 | Nenhum valor informado no Grupo de | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1311 | Valor da Redução da Base de Cálculo do | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1312 | Valor da Redução da Base de Cálculo da | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1313 | Alíquota do IBS da UF inválida na compra | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1314 | Alíquota do IBS do Município inválida na | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1315 | Indicador de enquadramento no Artigo 408 | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1316 | Indicador de enquadramento no Artigo 408 | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1317 | Nota de Perda em Estoque sem informação | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1318 | Data da perda não informada [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1319 | Data da perda informada indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1320 | Data da perda menor que a data permitida | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1321 | Data da perda maior que a data atual [nItem: | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1317 | Nota de Perda em Estoque sem informação | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1318 | Data da perda não informada [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1319 | Data da perda informada indevidamente | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1320 | Data da perda menor que a data permitida | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1321 | Data da perda maior que a data atual [nItem: | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1322 | cClassTrib incompatível com o cCredPres | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1323 | cCredPres informado exige | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1324 | Declaração de pagamento ao fornecedor | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1325 | Declaração de pagamento ao fornecedor | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1326 | Informado mais de uma ocorrência do grupo | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1327 | DFeReferenciado não informado para | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1328 | DFe referenciado no item com a mesma | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1329 | Chave de Acesso do DFe referenciado no | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1326 | Informado mais de uma ocorrência do grupo | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1327 | DFeReferenciado não informado para | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1328 | DFe referenciado no item com a mesma | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1329 | Chave de Acesso do DFe referenciado no | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1330 | Emitente da NF-e deve ser igual ao Emitente | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1331 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1332 | Indicador do tributo a ser estornado do DF-e | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |

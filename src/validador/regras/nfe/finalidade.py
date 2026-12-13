@@ -93,7 +93,7 @@ def devolucao_sem_referencia(ctx: ContextoRegra):
     d = ctx.doc
     if d.texto("n:ide/n:finNFe") != "4":
         return
-    if d.todos("n:ide/n:NFref"):
+    if d.todos("n:ide/n:NFref") or d.todos("n:det/n:DFeReferenciado"):
         return
     isentos = {"1201", "1202", "1410", "1411", "5921", "6921"}
     if any((x.text or "").strip() in isentos for x in d.todos("n:det/n:prod/n:CFOP")):

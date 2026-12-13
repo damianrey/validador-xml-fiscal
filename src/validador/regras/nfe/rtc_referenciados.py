@@ -1,0 +1,83 @@
+"""Reforma Tributária: referenciamento de item a outro DF-e (grupo VC, NT 2025.002 v1.61)."""
+from __future__ import annotations
+
+from datetime import date
+
+from ...core.digitos import dv_chave
+from ..motor import ContextoRegra, exigir, regra
+
+_DOCS, _55 = {"nfe"}, {55}
+_VIG = (date(2025, 1, 1), None)
+_FONTE = "NT 2025.002 v1.61 (RTC)"
+
+
+def _refs(ctx: ContextoRegra):
+    """(nItem, det, DFeReferenciado) de cada ocorrência."""
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        for r in det.findall("{*}DFeReferenciado"):
+            yield det.get("nItem") or n, det, r
+
+
+def _chave(r) -> str:
+    return (r.findtext("{*}chaveAcesso") or "").strip()
+
+
+@regra(id="NFE-RTC-REF-ITEM", codigo_rejeicao=None, codigos=("1010", "1038", "1042"), documentos=_DOCS,
+       modelos=_55, vigencia=_VIG, ordem=840, fonte=_FONTE + " VC01-10..VC02-14")
+def referenciamento_obrigatorio_e_proibido(ctx: ContextoRegra):
+    d = ctx.doc
+    fin, deb, cred = d.texto("n:ide/n:finNFe"), d.texto("n:ide/n:tpNFDebito"), d.texto("n:ide/n:tpNFCredito")
+    tp_nf = d.texto("n:ide/n:tpNF")
+    cabecalho = d.todos("n:ide/n:NFref")
+    por_item = list(_refs(ctx))
+    if por_item and cabecalho:
+        yield ctx.achado_rejeicao("1010", por_item[0][2], nItem=por_item[0][0])
+    if fin == "5" and cred != "6" and por_item:
+        yield ctx.achado_rejeicao("1042", por_item[0][2], nItem=por_item[0][0])
+    for n, det in enumerate(d.todos("n:det"), 1):
+        item = det.get("nItem") or n
+        exige = (deb in ("3", "4", "9") or cred == "6"
+                 or (det.find("{*}prod/{*}indBemMovelUsado") is not None and tp_nf == "1")
+                 or det.find("{*}imposto/{*}IBSCBS/{*}gEstornoCred") is not None)
+        if exige and det.find("{*}DFeReferenciado") is None:
+            yield ctx.achado_rejeicao("1038", det, nItem=item)
+
+
+
+@regra(id="NFE-RTC-REF-CHAVE", codigo_rejeicao=None, codigos=("1326", "1327", "1328", "1329", "1072", "1130", "1193"),
+       documentos=_DOCS, modelos=_55, vigencia=_VIG, ordem=841, fonte=_FONTE + " VC02-02..VC02-70")
+def chaves_referenciadas(ctx: ContextoRegra):
+    d = ctx.doc
+    refs = list(_refs(ctx))
+    exigir(refs or None)
+    deb, fin = d.texto("n:ide/n:tpNFDebito"), d.texto("n:ide/n:finNFe")
+    perda = deb == "7"
+    atual = d.info.chave
+    vistos: set[tuple[str, str]] = set()
+    for n, det in enumerate(d.todos("n:det"), 1):
+        item = det.get("nItem") or n
+        mesmas = det.findall("{*}DFeReferenciado")
+        if len(mesmas) > 1 and not perda:
+            yield ctx.achado_rejeicao("1326", mesmas[1], nItem=item)
+        if perda and det.find("{*}imposto/{*}IBSCBS/{*}gEstornoCred") is not None and not any(
+                (m.findtext("{*}indRefPerda") or "").strip() in ("1", "3") for m in mesmas):
+            yield ctx.achado_rejeicao("1327", det, nItem=item)
+    for item, _det, r in refs:
+        ch = _chave(r)
+        el = r.find("{*}chaveAcesso")
+        if ch == atual:
+            yield ctx.achado_rejeicao("1328", el, nItem=item)
+        elif len(ch) != 44 or not ch.isdigit() or dv_chave(ch[:43]) != int(ch[43]) or ctx.tabelas.cuf_para_uf(ch[:2]) is None:
+            yield ctx.achado_rejeicao("1329", el, nItem=item)
+        par = (ch, (r.findtext("{*}nItem") or "").strip())
+        if par in vistos and not perda:
+            yield ctx.achado_rejeicao("1072", el, nItem=item)
+        vistos.add(par)
+    if deb not in ("3", "7") and fin != "4":
+        chaves = {_chave(r) for _n, _d, r in refs}
+        if len(chaves) > 1:
+            yield ctx.achado_rejeicao("1130", refs[0][2].find("{*}chaveAcesso"), nItem=refs[0][0])
+    if fin == "4":
+        bases = {_chave(r)[6:14] for _n, _d, r in refs if len(_chave(r)) == 44}
+        if len(bases) > 1:
+            yield ctx.achado_rejeicao("1193", refs[0][2].find("{*}chaveAcesso"), nItem=refs[0][0])
