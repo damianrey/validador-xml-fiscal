@@ -152,3 +152,61 @@ def classificacao_zfm_no_item(ctx: ContextoRegra):
         elif uf not in ("AC", "AM", "RO", "RR") and not (uf == "AP" and mun in ("1600303", "1600600")):
             yield ctx.achado_rejeicao("1166", tp, nItem=det.get("nItem") or n)
     exigir(True if achou else None)
+
+
+@regra(id="NFE-RTC-EXCLUSIVO-IBSCBS", codigo_rejeicao=None, codigos=("157", "158", "161", "162"), documentos=_DOCS,
+       modelos=_55, vigencia=_VIG, ordem=887, fonte=_FONTE + " C17-43, C18-50, N01-10, UB12-11 (exclusivas da SVRS)")
+def contribuinte_exclusivo_ibscbs(ctx: ContextoRegra):
+    emit = next(iter(ctx.doc.todos("n:emit")), None)
+    exigir(emit)
+    if (emit.findtext("{*}IE") or "").strip():
+        return
+    if not (emit.findtext("{*}CNPJ") or "").strip():
+        yield ctx.achado_rejeicao("157", emit)
+    if emit.find("{*}IEST") is not None:
+        yield ctx.achado_rejeicao("158", emit.find("{*}IEST"))
+    fin = ctx.doc.texto("n:ide/n:finNFe")
+    cred_recusa = ctx.doc.texto("n:ide/n:tpNFCredito") == "03"
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        nitem = det.get("nItem") or n
+        imp = det.find("{*}imposto")
+        if imp is None:
+            continue
+        if fin != "4" and not cred_recusa:
+            for nome in ("ICMS", "ICMSUFDest"):
+                g = imp.find("{*}" + nome)
+                if g is not None:
+                    yield ctx.achado_rejeicao("161", g, nItem=nitem)
+        if imp.find("{*}IBSCBS") is None:
+            yield ctx.achado_rejeicao("162", imp, nItem=nitem)
+
+
+@regra(id="NFE-RTC-CREDPRES-TOTAL", codigo_rejeicao=None, codigos=("1086", "1087"), documentos=_DOCS, modelos=_AMBOS,
+       vigencia=_VIG, ordem=888, fonte=_FONTE + " W48-10, W56a-10")
+def total_credito_presumido(ctx: ContextoRegra):
+    tot = next(iter(ctx.doc.todos("n:total/n:IBSCBSTot")), None)
+    exigir(tot)
+    for cod, grupo, item in (("1086", "gIBS", "gIBSCredPres"), ("1087", "gCBS", "gCBSCredPres")):
+        el = tot.find(f"{{*}}{grupo}/{{*}}vCredPres")
+        v = _dec(el.getparent(), "{*}vCredPres") if el is not None else None
+        if v is None:
+            continue
+        soma = sum((_dec(g, "{*}vCredPres") or _ZERO for g in
+                    (det.find(f"{{*}}imposto/{{*}}IBSCBS/{{*}}gCredPresOper/{{*}}{item}") for det in ctx.doc.todos("n:det"))
+                    if g is not None), _ZERO)
+        if abs(v - soma) > _TOL:
+            yield ctx.achado_rejeicao(cod, el, detalhe=f"informado {v}, soma dos itens {soma}")
+
+
+@regra(id="NFE-RTC-COMPRA-GOV-TRIB", codigo_rejeicao=None, codigos=("1144",), documentos=_DOCS, modelos=_55,
+       vigencia=_VIG, ordem=889, fonte=_FONTE + " UB82a-30")
+def trib_compra_gov_sem_grupo(ctx: ContextoRegra):
+    if next(iter(ctx.doc.todos("n:ide/n:gCompraGov")), None) is not None:
+        return
+    achou = False
+    for n, det in enumerate(ctx.doc.todos("n:det"), 1):
+        g = next(iter(det.iter("{*}gTribCompraGov")), None)
+        if g is not None:
+            achou = True
+            yield ctx.achado_rejeicao("1144", g, nItem=det.get("nItem") or n)
+    exigir(True if achou else None)

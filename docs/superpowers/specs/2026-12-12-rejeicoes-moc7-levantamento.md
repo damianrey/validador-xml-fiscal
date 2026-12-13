@@ -8,11 +8,11 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 109 | Serviço Paralisado sem Previsão | MOC 7.0 Anexo I | offline |  |
 | 142 | Ambiente de Contingência EPEC bloqueado para o Emitente | MOC 7.0 Anexo I | servico |  |
 | 156 | NFC-e não pode ser emitida por contribuinte exclusivo do IBS/CBS. | NT 2026.007 (NF-e sem IE) | online |  |
-| 157 | Obrigatório informar CNPJ do emitente para contribuinte exclusivo do IBS/CBS. | NT 2026.007 (NF-e sem IE) | offline |  |
-| 158 | Proibido informar IEST para contribuinte exclusivo do IBS/CBS | NT 2026.007 (NF-e sem IE) | offline |  |
+| 157 | Obrigatório informar CNPJ do emitente para contribuinte exclusivo do IBS/CBS. | NT 2026.007 (NF-e sem IE) | offline | sim |
+| 158 | Proibido informar IEST para contribuinte exclusivo do IBS/CBS | NT 2026.007 (NF-e sem IE) | offline | sim |
 | 159 | Operação não permitida para contribuinte exclusivo do IBS/CBS. [nItem:999] | NT 2026.007 (NF-e sem IE) | online |  |
-| 161 | Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999] | NT 2026.007 (NF-e sem IE) | offline |  |
-| 162 | Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS [nItem:999] | NT 2026.007 (NF-e sem IE) | offline |  |
+| 161 | Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999] | NT 2026.007 (NF-e sem IE) | offline | sim |
+| 162 | Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS [nItem:999] | NT 2026.007 (NF-e sem IE) | offline | sim |
 | 163 | Emitente possui inscrição estadual ativa no cadastro da UF | NT 2026.007 (NF-e sem IE) | online |  |
 | 164 | Emitente com situação irregular na UF | NT 2026.007 (NF-e sem IE) | online |  |
 | 165 | IE do Local de Retirada com situação irregular na UF | NT 2026.007 (NF-e sem IE) | online |  |
@@ -738,8 +738,8 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1083 | CST do IBS/CBS informado não permite informação de diferimento Municipal [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
 | 1084 | Total de IBS Municipal difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1085 | Total do IBS difere da soma do vIBS dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
-| 1086 | Total de Crédito Presumido do IBS UF difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1087 | Total de Crédito Presumido da CBS difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1086 | Total de Crédito Presumido do IBS UF difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
+| 1087 | Total de Crédito Presumido da CBS difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1088 | Total de Diferimento da CBS difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1089 | Total Devolvido da CBS difere da soma dos itens | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1090 | CST do IBS/CBS informado não permite informação de diferimento da CBS [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |
@@ -788,7 +788,7 @@ Gerado por `tools/levantar_rejeicoes.py`: 971 códigos (642 offline, 206 depende
 | 1141 | Grupo de informações da composição do valor do IBS e da CBS em compras governamentais não informado  | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1142 | Soma dos valores de IBS e CBS em compras governamentais divergente [nItem: 999] | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
 | 1143 | NF-e referenciada de pagamento | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
-| 1144 | Grupo de informações da composição do valor do IBS e da CBS em compras governamentais informado inde | NT 2025.002 (RTC IBS/CBS/IS) | offline |  |
+| 1144 | Grupo de informações da composição do valor do IBS e da CBS em compras governamentais informado inde | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1145 | Tipo de nota de crédito só pode ser usado a | NT 2025.002 (RTC IBS/CBS/IS) | servico |  |
 | 1146 | Rejei ão:NF-ereferenciadade a amento | NT 2025.002 (RTC IBS/CBS/IS) | offline | sim |
 | 1147 | NF-e referenciada de pagamento antecipado inexistente ou cancelada [nOcor:nnn] | NT 2025.002 (RTC IBS/CBS/IS) | online |  |

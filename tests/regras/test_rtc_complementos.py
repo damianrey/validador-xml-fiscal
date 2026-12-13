@@ -69,3 +69,29 @@ def test_classificacao_zfm_no_item_1165_1166():
     assert codigos(rodar(x, "NFE-RTC-ZFM-CLASSIFICACAO")) == ["1166"]
     n65 = com(montar_nfe(dh_emi=D27, modelo="65"), ("<NCM>84713012</NCM>", "<NCM>84713012</NCM><tpCredPresIBSZFM>1</tpCredPresIBSZFM>"))
     assert codigos(rodar(n65, "NFE-RTC-ZFM-CLASSIFICACAO")) == ["1165"]
+
+
+def test_contribuinte_exclusivo_157_158_161_162():
+    x = montar_nfe(dh_emi=D27)
+    sem_ie = x.replace(b"<IE>", b"<IEST>1234</IEST><IEx>").replace(b"</IE>", b"</IEx>")
+    sem_ie = com(sem_ie, ("<imposto/>", "<imposto><ICMS><ICMS40><orig>0</orig><CST>40</CST></ICMS40></ICMS></imposto>"))
+    r = codigos(rodar(sem_ie, "NFE-RTC-EXCLUSIVO-IBSCBS"))
+    assert r == ["158", "161", "162"]
+    assert rodar(x, "NFE-RTC-EXCLUSIVO-IBSCBS") == []
+    sem_ibs = x.replace(b"<IE>", b"<IEx>").replace(b"</IE>", b"</IEx>")
+    assert codigos(rodar(sem_ibs, "NFE-RTC-EXCLUSIVO-IBSCBS")) == ["162"]
+
+
+def test_total_credito_presumido_1086_1087():
+    item = ("<imposto><IBSCBS><gCredPresOper><gIBSCredPres><vCredPres>4.00</vCredPres></gIBSCredPres>"
+            "<gCBSCredPres><vCredPres>2.00</vCredPres></gCBSCredPres></gCredPresOper></IBSCBS></imposto>")
+    tot = "<IBSCBSTot><gIBS><vCredPres>{}</vCredPres></gIBS><gCBS><vCredPres>{}</vCredPres></gCBS></IBSCBSTot>"
+    x = com(montar_nfe(dh_emi=D27), ("<imposto/>", item), ("</total>", tot.format("4.00", "2.00") + "</total>"))
+    assert rodar(x, "NFE-RTC-CREDPRES-TOTAL") == []
+    ruim = com(x, ("<gIBS><vCredPres>4.00", "<gIBS><vCredPres>9.00"), ("<gCBS><vCredPres>2.00", "<gCBS><vCredPres>1.00"))
+    assert codigos(rodar(ruim, "NFE-RTC-CREDPRES-TOTAL")) == ["1086", "1087"]
+
+
+def test_trib_compra_gov_sem_grupo_1144():
+    x = com(montar_nfe(dh_emi=D27), ("<imposto/>", "<imposto><IBSCBS><gIBSCBS><gIBSUF><gTribCompraGov/></gIBSUF></gIBSCBS></IBSCBS></imposto>"))
+    assert codigos(rodar(x, "NFE-RTC-COMPRA-GOV-TRIB")) == ["1144"]
