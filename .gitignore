@@ -6,3 +6,4 @@ dados_dev/
 *.egg-info/
 .superpowers/
 .pytest_cache/
+dados_moc/
