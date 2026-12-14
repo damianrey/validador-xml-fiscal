@@ -88,7 +88,8 @@ def cobranca(ctx: ContextoRegra):
     dups = cobr.findall("{*}dup")
     if not dups:
         return
-    if len(dups) == 1:
+    a_prazo = any(_t(p, "indPag") == "1" for p in ctx.doc.todos("n:pag/n:detPag"))  # 853 é só para pagamento à vista
+    if len(dups) == 1 and not a_prazo:
         yield ctx.achado_rejeicao("853", dups[0])
     emissao = ctx.doc.info.dh_emi.date() if ctx.doc.info.dh_emi else None
     anterior = None

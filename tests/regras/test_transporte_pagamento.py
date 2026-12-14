@@ -50,6 +50,8 @@ def test_cobranca():
     assert set(codigos(rodar(_depois_total(montar_nfe(), ruim), *IDS))) == {"901", "902", "851", "852", "850", "900"}
     uma = "<cobr><fat><nFat>1</nFat><vOrig>10.00</vOrig><vLiq>10.00</vLiq></fat><dup><nDup>001</nDup><dVenc>2026-12-10</dVenc><vDup>10.00</vDup></dup></cobr>"
     assert codigos(rodar(_depois_total(montar_nfe(), uma), *IDS)) == ["853"]
+    a_prazo = _depois_total(montar_nfe(), uma + "<pag><detPag><indPag>1</indPag><tPag>15</tPag><vPag>10.00</vPag></detPag></pag>")
+    assert "853" not in codigos(rodar(a_prazo, *IDS))  # nota real autorizada: 1 parcela a prazo é válida
     sem_fat = "<cobr><dup><nDup>001</nDup><dVenc>2026-12-10</dVenc><vDup>1</vDup></dup><dup><nDup>002</nDup><dVenc>2026-12-11</dVenc><vDup>1</vDup></dup></cobr>"
     assert "905" in codigos(rodar(_depois_total(montar_nfe(), sem_fat), *IDS))
     assert "760" in codigos(rodar(_depois_total(montar_nfe(modelo="65"), uma), *IDS))
