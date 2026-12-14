@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from ...core.digitos import cnpj_valido, cpf_valido, dv_chave
-from ..motor import ContextoRegra, exigir, regra
+from ...core.digitos import chave_formato_ok, cnpj_valido, cpf_valido, dv_chave
+from ..motor import ContextoRegra, exigir, regra, tipo_nf
 
 _DOCS, _55 = {"nfe"}, {55}
 _VIG = (date(2025, 1, 1), None)
@@ -26,7 +26,7 @@ def _chave(r) -> str:
        modelos=_55, vigencia=_VIG, ordem=840, fonte=_FONTE + " VC01-10..VC02-14")
 def referenciamento_obrigatorio_e_proibido(ctx: ContextoRegra):
     d = ctx.doc
-    fin, deb, cred = d.texto("n:ide/n:finNFe"), d.texto("n:ide/n:tpNFDebito"), d.texto("n:ide/n:tpNFCredito")
+    fin, deb, cred = d.texto("n:ide/n:finNFe"), tipo_nf(d, "tpNFDebito"), tipo_nf(d, "tpNFCredito")
     tp_nf = d.texto("n:ide/n:tpNF")
     cabecalho = d.todos("n:ide/n:NFref")
     por_item = list(_refs(ctx))
@@ -50,7 +50,7 @@ def chaves_referenciadas(ctx: ContextoRegra):
     d = ctx.doc
     refs = list(_refs(ctx))
     exigir(refs or None)
-    deb, fin = d.texto("n:ide/n:tpNFDebito"), d.texto("n:ide/n:finNFe")
+    deb, fin = tipo_nf(d, "tpNFDebito"), d.texto("n:ide/n:finNFe")
     perda = deb == "7"
     atual = d.info.chave
     vistos: set[tuple[str, str]] = set()
@@ -67,7 +67,7 @@ def chaves_referenciadas(ctx: ContextoRegra):
         el = r.find("{*}chaveAcesso")
         if ch == atual:
             yield ctx.achado_rejeicao("1328", el, nItem=item)
-        elif len(ch) != 44 or not ch.isdigit() or dv_chave(ch[:43]) != int(ch[43]) or ctx.tabelas.cuf_para_uf(ch[:2]) is None:
+        elif not chave_formato_ok(ch) or dv_chave(ch[:43]) != int(ch[43]) or ctx.tabelas.cuf_para_uf(ch[:2]) is None:
             yield ctx.achado_rejeicao("1329", el, nItem=item)
         par = (ch, (r.findtext("{*}nItem") or "").strip())
         if par in vistos and not perda:
@@ -122,7 +122,7 @@ def indicador_do_tributo_estornado(ctx: ContextoRegra):
 
 
 def _chave_valida(ctx: ContextoRegra, ch: str) -> bool:
-    return len(ch) == 44 and ch.isdigit() and dv_chave(ch[:43]) == int(ch[43]) and ctx.tabelas.cuf_para_uf(ch[:2]) is not None
+    return chave_formato_ok(ch) and dv_chave(ch[:43]) == int(ch[43]) and ctx.tabelas.cuf_para_uf(ch[:2]) is not None
 
 
 @regra(id="NFE-RTC-REF-ANTECIPACAO", codigo_rejeicao=None, codigos=("1146", "1338", "1339", "1340", "1341", "1342"),
@@ -174,7 +174,7 @@ def chaves_da_compra_governamental(ctx: ContextoRegra):
     for i, el in enumerate(refs, 1):
         ch = (el.text or "").strip()
         ocor = {"nOcor": str(i)}
-        if len(ch) != 44 or not ch.isdigit():
+        if not chave_formato_ok(ch):
             yield ctx.achado_rejeicao("1203", el, **ocor)
             continue
         if dv_chave(ch[:43]) != int(ch[43]):

@@ -76,8 +76,8 @@ def test_indicadores_da_nfe_710_794_864():
     assert codigos(rodar(com(_padrao(), ("<tpImp>1</tpImp>", "<tpImp>4</tpImp>")), IDE)) == ["710"]
     assert codigos(rodar(com(_padrao(), ("<indPres>1</indPres>", "<indPres>4</indPres>")), IDE)) == ["434", "794"]
     pres5 = com(_padrao(), ("<indPres>1</indPres>", "<indPres>5</indPres>"))
-    assert codigos(rodar(pres5, IDE)) == ["864"]
-    assert rodar(ide_mais(pres5, NFREF(f"<refNFe>{CHAVE_REF}</refNFe>")), IDE) == []
+    assert codigos(rodar(pres5, "NFE-REF")) == ["864"]
+    assert "864" not in codigos(rodar(ide_mais(pres5, NFREF(f"<refNFe>{CHAVE_REF}</refNFe>")), "NFE-REF"))
 
 
 def test_nfce_705_706_707_709_715_716_717():
@@ -103,3 +103,8 @@ def test_complementar_254_255_269_678():
     assert codigos(rodar(ide_mais(comp, NFREF(f"<refNFe>{outro}</refNFe>")), IDE)) == ["269"]
     outra_uf = "33" + CHAVE_REF[2:]
     assert codigos(rodar(ide_mais(comp, NFREF(f"<refNFe>{outra_uf}</refNFe>")), IDE)) == ["678"]
+
+
+def test_864_sai_uma_vez_so():
+    pres5 = com(_padrao(), ("<indPres>1</indPres>", "<indPres>5</indPres>"))
+    assert codigos(rodar(pres5, "NFE-IDE", "NFE-REF")).count("864") == 1

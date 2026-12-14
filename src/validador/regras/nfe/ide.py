@@ -4,6 +4,7 @@ from __future__ import annotations
 import calendar
 from datetime import date, datetime
 
+from ...core.digitos import chave_formato_ok
 from ..motor import ContextoRegra, exigir, regra
 
 _DOCS = {"nfe"}
@@ -142,7 +143,7 @@ def intermediador(ctx: ContextoRegra):
         yield ctx.achado_rejeicao("435", _el(ctx, _B("indIntermed")))
 
 
-@regra(id="NFE-IDE-NFE55", codigo_rejeicao=None, codigos=('710', '711', '794', '864'), documentos=_DOCS, modelos=_55, vigencia=_VIG,
+@regra(id="NFE-IDE-NFE55", codigo_rejeicao=None, codigos=('710', '711', '794'), documentos=_DOCS, modelos=_55, vigencia=_VIG,
        fonte="MOC 7.0 Anexo I B21-20/B22-10/B25b-10/B25b-40", ordem=127)
 def indicadores_nfe(ctx: ContextoRegra):
     if ctx.doc.texto(_B("tpImp")) in ("4", "5"):
@@ -152,8 +153,7 @@ def indicadores_nfe(ctx: ContextoRegra):
     pres = ctx.doc.texto(_B("indPres"))
     if pres == "4":
         yield ctx.achado_rejeicao("794", _el(ctx, _B("indPres")))
-    elif pres == "5" and not ctx.doc.todos("n:ide/n:NFref/n:refNFe | n:ide/n:NFref/n:refNF"):
-        yield ctx.achado_rejeicao("864", _el(ctx, _B("indPres")))
+    # 864 (indPres=5 sem NF referenciada) fica em NFE-REF (transporte_pagamento.py)
 
 
 @regra(id="NFE-IDE-NFCE", codigo_rejeicao=None, codigos=('705', '706', '707', '709', '715', '716', '717'), documentos=_DOCS, modelos=_65, vigencia=_VIG,
@@ -201,7 +201,7 @@ def complementar(ctx: ContextoRegra):
     nome = ref.tag.rsplit("}", 1)[-1]
     if nome == "refNFe":
         chave = (ref.text or "").strip()
-        if len(chave) == 44 and chave.isdigit():
+        if chave_formato_ok(chave):
             doc_ref, cuf_ref = chave[6:20], chave[:2]
         else:
             return

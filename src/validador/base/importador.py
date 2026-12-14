@@ -5,6 +5,7 @@ import hashlib
 import re
 import shutil
 import zipfile
+import zlib
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path, PurePosixPath
@@ -83,9 +84,11 @@ def importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCatal
                  origem: str = "importada") -> PacoteSchemas:
     try:
         return _importar_zip(zip_path, destino_base, catalogo, perguntar_vigencia, origem)
-    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError) as e:
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error, EOFError) as e:
         raise ErroImportacao(
             f"Arquivo zip corrompido ou protegido por senha: {zip_path.name} ({e})") from e
+    except OSError as e:
+        raise ErroImportacao(f"Não foi possível ler ou gravar o pacote {zip_path.name}: {e}") from e
 
 
 def _importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCatalogo],

@@ -29,12 +29,12 @@ def test_item_e_cabecalho_ao_mesmo_tempo_1010():
 def test_credito_nao_referencia_no_item_1042():
     x = com(_item(montar_nfe(), _chave()), ("<finNFe>1</finNFe>", "<finNFe>5</finNFe>"))
     assert codigos(rodar(x, *P)) == ["1042"]
-    seis = com(x, ("<indFinal>1</indFinal>", "<indFinal>1</indFinal><tpNFCredito>6</tpNFCredito>"))
+    seis = com(x, ("<indFinal>1</indFinal>", "<indFinal>1</indFinal><tpNFCredito>06</tpNFCredito>"))
     assert "1042" not in codigos(rodar(seis, *P))
 
 
 def test_item_exige_referencia_1038_e_devolucao_com_ref_no_item():
-    deb = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>4</tpNFDebito>"))
+    deb = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>04</tpNFDebito>"))
     assert codigos(rodar(deb, *P)) == ["1038"]
     dev = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>4</finNFe>"))
     assert codigos(rodar(dev, "NFE-FIN-DEVOLUCAO")) == ["321"]
@@ -54,7 +54,7 @@ def test_chaves_1326_1328_1329_1072_1130():
 
 
 def test_perda_exige_ind_ref_perda_1327():
-    perda = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>7</tpNFDebito>"),
+    perda = com(montar_nfe(), ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>07</tpNFDebito>"),
                 ("<imposto/>", "<imposto><IBSCBS><gEstornoCred><vIBSEstCred>1</vIBSEstCred></gEstornoCred></IBSCBS></imposto>"))
     x = _item(perda, _chave())
     assert codigos(rodar(x, "NFE-RTC-REF-CHAVE")) == ["1327"]
@@ -131,3 +131,16 @@ def test_compra_governamental_validacao_da_chave_1203_a_1213():
     assert codigos(rodar(_gov("3", zero + str(dv_chave(zero))), G)) == ["1210"]
     sem_cnpj = _chave(cnpj="11222333000182")
     assert codigos(rodar(_gov("3", sem_cnpj), G)) == ["1208"]
+
+
+def _cnpj_alfa() -> str:
+    from validador.core.digitos import cnpj_valido
+    return next(c for c in ("12ABC345000" + "1" + f"{d:02d}" for d in range(100)) if cnpj_valido(c))
+
+
+def test_chave_com_cnpj_alfanumerico_e_aceita():
+    ch = _chave(cnpj=_cnpj_alfa())
+    assert rodar(_gov("3", ch), "NFE-RTC-COMPRA-GOV-REF") == []
+    assert rodar(_antecip(ch), "NFE-RTC-REF-ANTECIPACAO") == []
+    mod65 = ch[:20] + "65" + ch[22:43]
+    assert codigos(rodar(_gov("3", mod65 + str(dv_chave(mod65))), "NFE-RTC-COMPRA-GOV-REF")) == ["1209"]

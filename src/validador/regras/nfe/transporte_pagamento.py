@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 
 from lxml import etree
 
-from ...core.digitos import cnpj_valido, cpf_valido, dv_chave
+from ...core.digitos import chave_formato_ok, cnpj_valido, cpf_valido, dv_chave
 from ..motor import ContextoRegra, exigir, regra
 
 _DOCS, _AMBOS, _55, _65 = {"nfe"}, {55, 65}, {55}, {65}
@@ -188,7 +188,7 @@ def referenciados(ctx: ContextoRegra):
     for r in refs:
         ch_el = r.find("{*}refNFe")
         ch = _t(r, "refNFe")
-        if ch and ch.isdigit() and len(ch) == 44:
+        if chave_formato_ok(ch):
             if ch == chave_atual:
                 yield ctx.achado_rejeicao("316", ch_el)
             if dv_chave(ch[:43]) != int(ch[43]):

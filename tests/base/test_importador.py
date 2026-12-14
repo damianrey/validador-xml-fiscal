@@ -198,3 +198,22 @@ def test_schema_location_so_aceita_arquivo_do_proprio_pacote(tmp_path, local):
     dest.mkdir()
     with pytest.raises(ErroImportacao, match="fora do pacote"):
         importar_zip(z, dest, [_entrada()], _nunca)
+
+
+def test_deflate_corrompido_nao_derruba_importacao(tmp_path):
+    z = tmp_path / "PL_T.zip"
+    with zipfile.ZipFile(z, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("nfe_v4.00.xsd", (MINI / "nfe_v4.00.xsd").read_bytes() * 20)
+    with zipfile.ZipFile(z) as zf:
+        info = zf.infolist()[0]
+    dados = bytearray(z.read_bytes())
+    ini = info.header_offset + 30 + len(info.filename)
+    for i in range(ini + 2, ini + 40):
+        dados[i] = 0xFF  # stream deflate inválido (zlib.error, não BadZipFile/OSError)
+    z.write_bytes(bytes(dados))
+    dest = tmp_path / "base"
+    dest.mkdir()
+    with pytest.raises(ErroImportacao):
+        importar_zip(z, dest, [_entrada()], _nunca)
+    pend = importar_pendentes(tmp_path, dest, [_entrada()], _nunca)
+    assert isinstance(pend[0][1], ErroImportacao)

@@ -28,6 +28,14 @@ def _dv_mod11(valores: list[int]) -> int:
     return 0 if resto < 2 else 11 - resto
 
 
+_RE_CHAVE = re.compile(r"[0-9]{6}[0-9A-Z]{12}[0-9]{26}")
+
+
+def chave_formato_ok(chave: str | None) -> bool:
+    """Formato da chave de acesso (TChNFe): CNPJ do emitente pode ser alfanumérico (NT 2026.004)."""
+    return bool(chave) and _RE_CHAVE.fullmatch(chave) is not None
+
+
 def cnpj_valido(cnpj: str) -> bool:
     """CNPJ numérico ou alfanumérico (12 posições [0-9A-Z] + 2 DV numéricos)."""
     if len(cnpj) != 14 or not re.fullmatch(r"[0-9A-Z]{12}[0-9]{2}", cnpj):

@@ -34,7 +34,7 @@ def test_ajuste_e_estorno_1171_1174():
 
 
 def test_perda_em_estoque_1317_a_1321():
-    perda = lambda x: com(x, ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>7</tpNFDebito>"))  # noqa: E731
+    perda = lambda x: com(x, ("<finNFe>1</finNFe>", "<finNFe>6</finNFe><tpNFDebito>07</tpNFDebito>"))  # noqa: E731
     assert codigos(rodar(perda(_imp("<gIBSCBS><vBC>1</vBC></gIBSCBS>")), *P)) == ["1317"]
     sem_data = "<gEstornoCred><vIBSEstCred>1</vIBSEstCred><vCBSEstCred>1</vCBSEstCred></gEstornoCred>"
     assert codigos(rodar(perda(_imp(sem_data)), *P)) == ["1318"]

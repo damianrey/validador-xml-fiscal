@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 
 from lxml import etree
 
-from ...core.digitos import cnpj_valido
+from ...core.digitos import chave_formato_ok, cnpj_valido
 from ..motor import ContextoRegra, exigir, regra
 
 _DOCS, _AMBOS, _55, _65 = {"nfe"}, {55, 65}, {55}, {65}
@@ -244,7 +244,7 @@ def exportacao(ctx: ContextoRegra):
                 continue
             tem = True
             ch = _t(ind, "chNFe")
-            if ch and ch.isdigit() and len(ch) == 44:
+            if chave_formato_ok(ch):
                 if dv_chave(ch[:43]) != int(ch[43]):
                     yield ctx.achado_rejeicao("342", ind.find("{*}chNFe"), nItem=n)
                 if ch[20:22] != "55":

@@ -92,3 +92,21 @@ def test_nfce_cst_indevido_766():
     assert "766" in codigos(rodar(x, "NFE-ICMS-NFCE"))
     ok = com(montar_nfe(modelo="65"), ("<imposto/>", "<imposto><ICMS><ICMS40><orig>0</orig><CST>40</CST></ICMS40></ICMS></imposto>"))
     assert "766" not in codigos(rodar(ok, "NFE-ICMS-NFCE"))
+
+
+def test_comentario_dentro_do_grupo_icms_nao_cega_as_regras():
+    """Comentário como primeiro filho de <ICMS> fazia _grupos ler o comentário e a regra falhar inteira."""
+    from validador.core.deteccao import detectar
+    from validador.core.documento import DocumentoFiscal
+    from validador.core.leitura import ler_xml
+    from validador.regras import motor
+    from validador.base.tabelas import Tabelas
+    from tests.regras.util import PASTA
+    x = com(montar_nfe(modelo="65"),
+            ("<imposto/>", "<imposto><ICMS><!-- obs do ERP --><ICMS10><orig>0</orig><CST>10</CST></ICMS10></ICMS></imposto>"))
+    arvore, _ = ler_xml(x)
+    info, _ = detectar(arvore)
+    sel = [r for r in motor.REGRAS if r[0].id == "NFE-ICMS-NFCE"]
+    achados = motor.executar_regras(DocumentoFiscal(info), Tabelas(PASTA), sel)
+    assert "766" in [a.codigo_rejeicao for a in achados]
+    assert not [a for a in achados if "Falha interna" in a.mensagem]

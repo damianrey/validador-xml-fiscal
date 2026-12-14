@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from ..motor import ContextoRegra, ValorIlegivel, exigir, parcela, regra
+from ..motor import ContextoRegra, ValorIlegivel, exigir, parcela, regra, tipo_nf
 from .rtc_classificacao import _VIG
 
 _DOCS, _AMBOS, _55 = {"nfe"}, {55, 65}, {55}
@@ -169,7 +169,7 @@ def contribuinte_exclusivo_ibscbs(ctx: ContextoRegra):
     if emit.find("{*}IEST") is not None:
         yield ctx.achado_rejeicao("158", emit.find("{*}IEST"))
     fin = ctx.doc.texto("n:ide/n:finNFe")
-    cred_recusa = ctx.doc.texto("n:ide/n:tpNFCredito") == "03"
+    cred_recusa = tipo_nf(ctx.doc, "tpNFCredito") == "3"
     for n, det in enumerate(ctx.doc.todos("n:det"), 1):
         nitem = det.get("nItem") or n
         imp = det.find("{*}imposto")

@@ -41,8 +41,9 @@ def _grupos(ctx: ContextoRegra):
     """(nItem, det, grupo de tributação do ICMS) de cada item que tem ICMS."""
     for n, det in enumerate(ctx.doc.todos("n:det"), 1):
         icms = det.find("{*}imposto/{*}ICMS")
-        if icms is not None and len(icms):
-            yield det.get("nItem") or n, det, icms[0]
+        grupo = next((c for c in icms if isinstance(c.tag, str)), None) if icms is not None else None  # sem comentários/PIs
+        if grupo is not None:
+            yield det.get("nItem") or n, det, grupo
 
 
 def _cfop(det: etree._Element) -> str:

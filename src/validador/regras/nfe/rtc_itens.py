@@ -7,7 +7,7 @@ from decimal import Decimal, InvalidOperation
 
 from lxml import etree
 
-from ..motor import ContextoRegra, exigir, regra
+from ..motor import ContextoRegra, exigir, regra, tipo_nf
 from .reforma import _d, _f
 
 _DOCS, _AMBOS, _55 = {"nfe"}, {55, 65}, {55}
@@ -52,7 +52,7 @@ def reducao_base(ctx: ContextoRegra):
 @regra(id="NFE-RTC-AJUSTE-ESTORNO", codigo_rejeicao=None, codigos=("1171", "1174"), documentos=_DOCS,
        modelos=_AMBOS, vigencia=_VIG, ordem=831, fonte=_FONTE + " UB116-10/UB118a-10")
 def valores_ajuste_estorno(ctx: ContextoRegra):
-    perda = ctx.doc.texto("n:ide/n:tpNFDebito") == "7"
+    perda = tipo_nf(ctx.doc, "tpNFDebito") == "7"
     for n, _det, ib in _itens_ibscbs(ctx):
         aj = ib.find("{*}gAjusteCompet")
         if aj is not None:
@@ -69,7 +69,7 @@ def valores_ajuste_estorno(ctx: ContextoRegra):
 @regra(id="NFE-RTC-PERDA-ESTOQUE", codigo_rejeicao=None, codigos=("1317", "1318", "1319", "1320", "1321"),
        documentos=_DOCS, modelos=_55, vigencia=_VIG, ordem=832, fonte=_FONTE + " UB116-40/UB118a-10..40")
 def perda_em_estoque(ctx: ContextoRegra):
-    perda = ctx.doc.texto("n:ide/n:tpNFDebito") == "7"
+    perda = tipo_nf(ctx.doc, "tpNFDebito") == "7"
     for n, det, ib in _itens_ibscbs(ctx):
         est = ib.find("{*}gEstornoCred")
         if est is None:

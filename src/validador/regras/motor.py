@@ -60,6 +60,12 @@ def parcela(el: etree._Element | None) -> Decimal:
     return v
 
 
+def tipo_nf(doc: DocumentoFiscal, tag: str) -> str | None:
+    """tpNFCredito/tpNFDebito sem zeros à esquerda: o XSD exige "01".."09"; as regras comparam "1".."9"."""
+    v = doc.texto(f"n:ide/n:{tag}")
+    return v.lstrip("0") or "0" if v else None
+
+
 def exigir(valor: T | None) -> T:
     if valor is None:
         raise CampoAusente()
