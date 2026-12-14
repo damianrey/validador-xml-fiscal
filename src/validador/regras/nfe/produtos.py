@@ -1,11 +1,13 @@
 """Dados dos produtos/itens (grupo I, J, K, L, LA): CFOP × operação, GTIN, NCM, importação, exportação, combustível."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from lxml import etree
 
+from ...core.achado import Severidade
 from ...core.digitos import chave_formato_ok, cnpj_valido
 from ..motor import ContextoRegra, exigir, regra
 
@@ -127,17 +129,24 @@ def datas_rastro(ctx: ContextoRegra):
 
 
 # --- GTIN, NCM, indEscala -----------------------------------------------------------------------
+def _brando(achado, autorizada: bool):
+    return replace(achado, severidade=Severidade.AVISO) if autorizada else achado
+
+
 @regra(id="NFE-PROD-GTIN", codigo_rejeicao=None, codigos=("611", "612", "883", "888", "885", "886"),
        documentos=_DOCS, modelos=_AMBOS, vigencia=_VIG, ordem=754, fonte="MOC 7.0 Anexo I I03/I12 (NT 2017.001)")
 def gtin(ctx: ContextoRegra):
+    # NF-e real autorizada (cStat 100) com cEAN/cEANTrib vazios existe: a SEFAZ aceitou, então vira AVISO
+    raiz = ctx.doc.info.elemento_inf.getroottree().getroot()
+    autorizada = any((e.text or "").strip() == "100" for e in raiz.iterfind(".//{*}protNFe/{*}infProt/{*}cStat"))
     for n, _det, prod, _c in _itens(ctx):
         ean, trib = prod.find("{*}cEAN"), prod.find("{*}cEANTrib")
         e = (ean.text or "").strip() if ean is not None else None
         t = (trib.text or "").strip() if trib is not None else None
         if ean is not None and e == "":
-            yield ctx.achado_rejeicao("883", ean, nItem=n)
+            yield _brando(ctx.achado_rejeicao("883", ean, nItem=n), autorizada)
         if trib is not None and t == "":
-            yield ctx.achado_rejeicao("888", trib, nItem=n)
+            yield _brando(ctx.achado_rejeicao("888", trib, nItem=n), autorizada)
         if e and e != "SEM GTIN" and not _gtin_dv_ok(e):
             yield ctx.achado_rejeicao("611", ean, nItem=n)
         if t and t != "SEM GTIN" and not _gtin_dv_ok(t):

@@ -132,3 +132,12 @@ def test_utrib_exportacao_817():
     assert codigos(rodar(_sub(exp, r"<uTrib>[^<]*</uTrib>", "<uTrib>KG</uTrib>"), "NFE-PROD-UTRIB-EXPORTACAO")) == ["817"]
     assert rodar(_sub(exp, r"<uTrib>[^<]*</uTrib>", "<uTrib>un</uTrib>"), "NFE-PROD-UTRIB-EXPORTACAO") == []
     assert rodar(_sub(x, r"<uTrib>[^<]*</uTrib>", "<uTrib>KG</uTrib>"), "NFE-PROD-UTRIB-EXPORTACAO") == []
+
+
+def test_gtin_vazio_vira_aviso_se_a_nota_foi_autorizada_883_888():
+    from validador.core.achado import Severidade
+    vazio = ("<cEAN>SEM GTIN</cEAN>", "<cEAN></cEAN><cEANTrib></cEANTrib>")
+    sem_prot = rodar(com(montar_nfe(), vazio), P)
+    assert {a.severidade for a in sem_prot} == {Severidade.ERRO} and codigos(sem_prot) == ["883", "888"]
+    com_prot = rodar(com(montar_nfe(proc=True), vazio), P)
+    assert codigos(com_prot) == ["883", "888"] and {a.severidade for a in com_prot} == {Severidade.AVISO}
