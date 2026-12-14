@@ -9,7 +9,7 @@ Casos de uso:
 
 Tudo roda **offline**: o app nunca acessa a internet. Os schemas novos entram pelo zip oficial do portal, baixado e colocado numa pasta.
 
-> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo, interface gráfica com DANFE da NF-e (e espelho da NFC-e) ligado ao XML, relatório HTML/PDF e executável portátil prontos. Ainda **não** existem: as demais regras da v1 (NFC-e, IBS/CBS, CT-e, NCM, IE) e a visualização de CT-e; o leiaute do DANFE da NT 2026.010 (Reforma Tributária) está previsto. Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e os planos em `docs/superpowers/plans/`.
+> **Status:** núcleo, linha de comando, verificação offline de assinatura/certificado/protocolo, interface gráfica com DANFE da NF-e (e espelho da NFC-e) ligado ao XML, relatório HTML/PDF e executável portátil prontos. Regras de negócio da NF-e/NFC-e (inclusive IBS/CBS e NCM) cobrem 492 dos 971 códigos de rejeição (ver abaixo). Ainda **não** existem: regras do CT-e, validação de IE por UF e a visualização de CT-e; o leiaute do DANFE da NT 2026.010 (Reforma Tributária) está previsto. Não há verificação de revogação (CRL/OCSP: exigiria rede). Veja o [design](docs/superpowers/specs/2026-12-12-validador-xml-fiscal-design.md) e os planos em `docs/superpowers/plans/`.
 
 ## O que valida hoje
 
@@ -58,8 +58,8 @@ python -m validador.cli cobertura --listar pendente    # códigos ainda sem regr
 ```
 
 - **Fora do escopo (277):** dependem de consulta à SEFAZ ou ao cadastro (situação do emitente, duplicidade, prazos, eventos, serviços de lote).
-- **Pendentes offline (202):** faltam tabelas que o programa ainda não embute (NCM, CEST, cBenef por UF, ANP, cClassTrib, algoritmos de IE por UF), o texto da regra está truncado no PDF oficial, ou a regra é opcional por UF sem parâmetro conhecido. Regra que depende de tabela ausente não emite achado.
-- **Reforma Tributária (IBS/CBS/IS):** cobertos os cálculos de itens e totais; ainda faltam CST × cClassTrib, crédito presumido e monofásico.
+- **Pendentes offline (202):** faltam tabelas que o programa ainda não embute (CFOP com indicadores, CEST, cBenef por UF, ANP/combustíveis monofásicos, Imposto Seletivo, países, algoritmos de IE por UF), o texto da regra está truncado no PDF oficial, ou a regra é opcional por UF sem parâmetro conhecido. Regra que depende de tabela ausente não emite achado.
+- **Reforma Tributária (IBS/CBS/IS):** cobertos cálculos de itens e totais, CST × cClassTrib, crédito presumido (inclusive ZFM), monofásico, tributo regular, compra governamental, DF-e referenciado e valor líquido (NT 2026.008). Faltam as regras do Imposto Seletivo e as que dependem das tabelas de combustíveis (ainda não publicadas).
 - **Regras “opcionais a critério da UF”** são aplicadas como erro; a mensagem traz a fonte para conferência.
 - A coluna `classe` do catálogo (offline/online/serviço) é uma heurística por palavra-chave e precisa de revisão humana. Levantamento completo: `docs/superpowers/specs/2026-12-12-rejeicoes-moc7-levantamento.md`.
 
