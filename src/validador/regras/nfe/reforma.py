@@ -10,7 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from lxml import etree
 
-from ..motor import ContextoRegra, exigir, regra
+from ..motor import ContextoRegra, ValorIlegivel, exigir, parcela, regra
 
 _DOCS, _AMBOS, _55 = {"nfe"}, {55, 65}, {55}
 _VIG = (date(2025, 1, 1), None)  # início exato por NT a confirmar; irrelevante para notas de 2027
@@ -157,7 +157,10 @@ def totais_ibs_cbs(ctx: ContextoRegra):
             informado = Decimal(alvo.text.strip())
         except InvalidOperation:
             continue
-        soma = sum((_d(g, no_item) or _ZERO for _, g in itens), _ZERO)
+        try:
+            soma = sum((parcela(g.find(no_item)) if g is not None else _ZERO for _, g in itens), _ZERO)
+        except ValorIlegivel:
+            continue  # um total não conclusivo não impede conferir os demais
         if informado != soma:
             yield ctx.achado_rejeicao(cod, alvo, detalhe=f"informado {informado}, soma dos itens {soma}")
 

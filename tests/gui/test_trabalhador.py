@@ -41,3 +41,16 @@ def test_cancelar_para_o_lote(qtbot, tmp_path, amb, monkeypatch):
         t.start()
     t.wait()
     assert sinal.args == [True] and 1 <= len(res) < 40
+
+
+def test_erro_inesperado_no_lote_e_sinalizado(qtbot, tmp_path, amb, monkeypatch):
+    def quebra(*a, **k):
+        raise RuntimeError("base corrompida")
+    monkeypatch.setattr("validador.gui.trabalhador.executar_lote", quebra)
+    t = LoteThread(_arqs(tmp_path, 1), fabrica_ambiente=lambda: amb, trabalhadores=0)
+    erros = []
+    t.falhou.connect(erros.append)
+    with qtbot.waitSignal(t.concluido, timeout=30000):
+        t.start()
+    t.wait()
+    assert erros and "base corrompida" in erros[0]

@@ -186,3 +186,15 @@ def test_zip_corrompido_vira_erro_importacao(tmp_path):
     assert list(dest.iterdir()) == []
     pend = importar_pendentes(tmp_path, dest, [_entrada()], _nunca)
     assert isinstance(pend[0][1], ErroImportacao)  # não derruba a execução
+
+
+@pytest.mark.parametrize("local", ["&#104;ttp://exemplo.invalid/x.xsd", "../fora.xsd", r"\\servidor\share\x.xsd",
+                                   "file:///C:/x.xsd", "inexistente.xsd"])
+def test_schema_location_so_aceita_arquivo_do_proprio_pacote(tmp_path, local):
+    xsd = (b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+           b'<xs:import namespace="urn:y" schemaLocation="' + local.encode() + b'"/></xs:schema>')
+    z = _zip(tmp_path, "PL_T.zip", {"nfe_v4.00.xsd": xsd})
+    dest = tmp_path / "base"
+    dest.mkdir()
+    with pytest.raises(ErroImportacao, match="fora do pacote"):
+        importar_zip(z, dest, [_entrada()], _nunca)

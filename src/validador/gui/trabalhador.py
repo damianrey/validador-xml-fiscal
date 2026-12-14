@@ -16,6 +16,7 @@ class LoteThread(QThread):
     resultado = Signal(object)
     listado = Signal(int)
     concluido = Signal(bool)  # True se foi cancelado
+    falhou = Signal(str)  # erro inesperado que interrompeu o lote (emitido antes de concluido)
 
     def __init__(self, arquivos: list[Path], parent: QObject | None = None,
                  fabrica_ambiente: Callable[[], Ambiente] | None = None,
@@ -42,5 +43,7 @@ class LoteThread(QThread):
                 self.listado.emit(len(self._arquivos))
             executar_lote(self._arquivos, cancelar=self._cancelar, ao_concluir=ao_concluir,
                           trabalhadores=self._trabalhadores, fabrica_ambiente=self._fabrica)
+        except Exception as e:  # noqa: BLE001 — a thread não pode morrer calada: a janela mostra o erro
+            self.falhou.emit(f"A validação foi interrompida por um erro inesperado: {type(e).__name__}: {e}")
         finally:
             self.concluido.emit(self._cancelar.is_set())

@@ -6,6 +6,7 @@ import pkgutil
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal, InvalidOperation
 from typing import TypeVar
 
 from lxml import etree
@@ -36,6 +37,27 @@ class MetaRegra:
 
 class CampoAusente(Exception):
     """Campo necessário à regra não existe; o XSD já reporta a ausência."""
+
+
+class ValorIlegivel(CampoAusente):
+    """Campo presente com valor que não é decimal finito: a regra não conclui (o XSD aponta o formato)."""
+
+
+def parcela(el: etree._Element | None) -> Decimal:
+    """Parcela de uma soma: ausente/vazio = 0; malformado (ex. "1,00", "NaN") interrompe a regra.
+
+    Somar valor ilegível como zero geraria rejeição falsa ou esconderia divergência real.
+    """
+    texto = el.text.strip() if el is not None and el.text else ""
+    if not texto:
+        return Decimal(0)
+    try:
+        v = Decimal(texto)
+    except InvalidOperation:
+        raise ValorIlegivel() from None
+    if not v.is_finite():
+        raise ValorIlegivel()
+    return v
 
 
 def exigir(valor: T | None) -> T:

@@ -7,7 +7,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from ..motor import ContextoRegra, exigir, regra
+from ..motor import ContextoRegra, exigir, parcela, regra
 from .rtc_classificacao import _VIG
 
 _DOCS, _AMBOS = {"nfe"}, {55, 65}
@@ -117,7 +117,7 @@ def monofasico_totais(ctx: ContextoRegra):
     def soma(mono, tributo: str, grupo: str, campo: str) -> Decimal:
         t = _ZERO
         for regime in (f"g{tributo}MonoAdRem", f"g{tributo}MonoAdValorem"):
-            t += _dec(mono, f"{{*}}{regime}/{{*}}{grupo}/{{*}}{campo}") or _ZERO
+            t += parcela(mono.find(f"{{*}}{regime}/{{*}}{grupo}/{{*}}{campo}"))
         return t
 
     for n, mono in itens:

@@ -98,3 +98,23 @@ def test_exigir():
     assert exigir(Decimal("1")) == Decimal("1")
     with pytest.raises(CampoAusente):
         exigir(None)
+
+
+def test_valor_ilegivel_na_soma_nao_vira_zero():
+    """Valor malformado ("1,00") não pode ser somado como zero: geraria 535 falso (o XSD já aponta o formato)."""
+    from tests.fabrica import montar_nfe
+    from tests.regras.util import codigos, rodar
+    x = montar_nfe().replace(b"<indTot>", b"<vFrete>1,00</vFrete><indTot>", 1)
+    x = x.replace(b"<vFrete>0.00</vFrete>", b"<vFrete>1.00</vFrete>", 1)
+    assert b"<vFrete>1.00</vFrete>" in x
+    assert "535" not in codigos(rodar(x, "NFE-SOMA-ICMSTOT"))
+
+
+def test_item_com_nan_nao_impede_conferir_os_outros_629():
+    from decimal import Decimal
+    from tests.fabrica import montar_nfe
+    from tests.regras.util import codigos, rodar
+    x = montar_nfe(itens=((Decimal("1"), Decimal("10.00"), Decimal("10.00"), "5102"),) * 2)
+    x = x.replace(b"<vProd>10.00</vProd><indTot>", b"<vProd>NaN</vProd><indTot>", 1)
+    x = x.replace(b"<vProd>10.00</vProd><indTot>", b"<vProd>99.00</vProd><indTot>", 1)
+    assert codigos(rodar(x, "NFE-ITEM-VPROD")) == ["629"]

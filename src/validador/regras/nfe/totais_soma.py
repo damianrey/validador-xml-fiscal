@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 
 from lxml import etree
 
-from ..motor import ContextoRegra, regra
+from ..motor import ContextoRegra, parcela, regra
 
 _VIG = (date(2010, 1, 1), None)
 _ZERO = Decimal("0")
@@ -64,7 +64,7 @@ def _soma(dets, caminho: str, filtro: str | None) -> Decimal:
         if filtro and det.find(f"{{*}}imposto/{{*}}{filtro}") is None:
             continue
         for el in det.iterfind(caminho):
-            total += _dec(el) or _ZERO
+            total += parcela(el)
     return total
 
 

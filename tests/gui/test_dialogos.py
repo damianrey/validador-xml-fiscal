@@ -156,3 +156,11 @@ def test_recarregar_base_importa_zip_colocado_na_pasta(qtbot, tmp_path):
     j.recarregar_base()
     assert [p.pl_id for p in amb.registro.pacotes] == ["PL_NOVO"]
     assert "Base: 1 pacotes" in j.rotulo_base.text() and "zips novos" not in j.rotulo_base.text()
+
+
+def test_caixa_de_aviso_nao_interpreta_html(qtbot):
+    from PySide6.QtCore import Qt
+    from validador.gui.dialogos import caixa_aviso
+    caixa = caixa_aviso(None, "t", '<img src="//atacante/x.png">')
+    qtbot.addWidget(caixa)
+    assert caixa.textFormat() == Qt.TextFormat.PlainText

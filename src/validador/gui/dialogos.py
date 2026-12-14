@@ -14,6 +14,13 @@ from ..validador import Ambiente
 from ..versao import VERSAO_APP
 
 
+def caixa_aviso(pai: QWidget | None, titulo: str, msg: str) -> QMessageBox:
+    """Aviso em texto puro: a mensagem pode trazer nomes vindos de zips/XMLs de terceiros (sem rich text)."""
+    caixa = QMessageBox(QMessageBox.Icon.Warning, titulo, msg, QMessageBox.StandardButton.Ok, pai)
+    caixa.setTextFormat(Qt.TextFormat.PlainText)
+    return caixa
+
+
 def perguntar_vigencia(parent: QWidget | None, pl_id: str) -> date | None:
     dlg = QDialog(parent)
     dlg.setWindowTitle("Vigência do pacote")
@@ -39,8 +46,8 @@ class GerenciarBase(QDialog):
         super().__init__(parent)
         self.amb = amb
         self._abrir_pasta = abrir_pasta
-        self.avisar: Callable[[str], None] = lambda msg: QMessageBox.warning(
-            self, "Validador XML Fiscal", msg)
+        self.avisar: Callable[[str], None] = lambda msg: caixa_aviso(
+            self, "Validador XML Fiscal", msg).exec()
         self.setWindowTitle("Gerenciar base de schemas")
         self.resize(900, 360)
         lay = QVBoxLayout(self)

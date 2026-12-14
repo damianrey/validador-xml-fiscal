@@ -24,7 +24,7 @@ from ..versao import VERSAO_APP
 from ..validador import Ambiente, indicador_base
 from ..base.importador import ErroImportacao
 from .aba_espelho import AbaEspelho, cores_destaque
-from .dialogos import DialogoSobre, GerenciarBase, perguntar_vigencia
+from .dialogos import DialogoSobre, GerenciarBase, caixa_aviso, perguntar_vigencia
 from .exportar import exportar_html, exportar_pdf
 from .modelos import FiltroAchados, ModeloAchados, ModeloArquivos
 from .trabalhador import LoteThread
@@ -45,8 +45,8 @@ class JanelaPrincipal(QMainWindow):
         self._bytes: dict[Path, bytes] = {}
         self._espelho_de: Path | None = None
         self._espelho_mudou = False
-        self.avisar: Callable[[str], None] = lambda msg: QMessageBox.warning(
-            self, "Validador XML Fiscal", msg)
+        self.avisar: Callable[[str], None] = lambda msg: caixa_aviso(
+            self, "Validador XML Fiscal", msg).exec()
         self.perguntar_vigencia: Callable[[str], date | None] = (
             lambda nome: perguntar_vigencia(self, nome))
         self.setWindowTitle("Validador XML Fiscal")
@@ -341,6 +341,7 @@ class JanelaPrincipal(QMainWindow):
         t.listado.connect(lambda n, g=gen: self._ao_listado(n, g))
         t.resultado.connect(lambda r, g=gen: self._ao_resultado(r, g))
         t.progresso.connect(lambda f, n, g=gen: self._ao_progresso(f, n, g))
+        t.falhou.connect(lambda m, g=gen: self.avisar(m) if g == self._gen else None)
         t.concluido.connect(lambda c, g=gen: self._ao_concluido(c, g))
         self._thread = t
         t.start()

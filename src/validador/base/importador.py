@@ -49,6 +49,27 @@ def _validar_membros(zf: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
     return aceitos
 
 
+_XS = "{http://www.w3.org/2001/XMLSchema}"
+_REFERENCIAS = (_XS + "import", _XS + "include", _XS + "redefine", _XS + "override")
+
+
+def _conferir_referencias(nome: str, dados: bytes, nomes: set[str]) -> None:
+    """Todo schemaLocation precisa ser um arquivo do próprio pacote (nome simples).
+
+    O lxml resolve xs:import/xs:include sozinho, mesmo com no_network=True; referências decodificadas pelo parser
+    (entidades de caractere, caminhos relativos, UNC, file://) só aparecem depois do parse.
+    """
+    parser = etree.XMLParser(no_network=True, resolve_entities=False)
+    try:
+        raiz = etree.fromstring(dados, parser)
+    except etree.XMLSyntaxError as e:
+        raise ErroImportacao(f"Schema inválido ({nome}): {e}") from None
+    for el in raiz.iter(*_REFERENCIAS):
+        local = (el.get("schemaLocation") or "").strip()
+        if local and (local not in nomes or any(c in local for c in "/\\:")):
+            raise ErroImportacao(f"Schema {nome} referencia arquivo fora do pacote: {local!r}")
+
+
 def _compilar(caminho: Path) -> None:
     parser = etree.XMLParser(no_network=True, resolve_entities=False)
     try:
@@ -112,6 +133,7 @@ def _importar_zip(zip_path: Path, destino_base: Path, catalogo: list[EntradaCata
                 dados = zf.read(info)
                 if _RE_EXTERNO.search(dados):
                     raise ErroImportacao(f"Schema referencia endereço externo: {nome}")
+                _conferir_referencias(nome, dados, set(nomes))
                 (tmp / nome).write_bytes(dados)
             mapa = entrada.xsd_raiz if entrada and entrada.xsd_raiz else _RAIZES_PADRAO[documento]
             xsd_raiz = {k: v for k, v in mapa.items() if (tmp / v).exists()}

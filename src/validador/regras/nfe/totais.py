@@ -79,6 +79,8 @@ def valor_do_item(ctx: ContextoRegra):
             q, vun, vp = (Decimal(prod.findtext(f"{{*}}{c}")) for c in ("qCom", "vUnCom", "vProd"))
         except (TypeError, ArithmeticError):
             continue
+        if not (q.is_finite() and vun.is_finite() and vp.is_finite()):
+            continue  # NaN/Infinity: o XSD aponta; não pode derrubar a conferência dos outros itens
         esperado = (q * vun).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         if abs(vp - esperado) > TOLERANCIA_ITEM:
             yield ctx.achado(

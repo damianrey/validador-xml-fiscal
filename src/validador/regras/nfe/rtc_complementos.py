@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-from ..motor import ContextoRegra, exigir, regra
+from ..motor import ContextoRegra, ValorIlegivel, exigir, parcela, regra
 from .rtc_classificacao import _VIG
 
 _DOCS, _AMBOS, _55 = {"nfe"}, {55, 65}, {55}
@@ -40,7 +40,7 @@ def valor_liquido(ctx: ContextoRegra):
     if liq and tot is None:
         yield ctx.achado_rejeicao("1282", total)
     elif tot is not None:
-        soma = sum((_dec(p, "{*}vProdLiq") or _ZERO for _, p in liq), _ZERO)
+        soma = sum((parcela(p.find("{*}vProdLiq")) for _, p in liq), _ZERO)
         informado = _dec(total, "{*}vProdLiqTot")
         if informado is not None and abs(informado - soma) > _TOL:
             yield ctx.achado_rejeicao("1283", tot, detalhe=f"informado {informado}, soma dos itens {soma}")
@@ -54,7 +54,10 @@ def total_estorno(ctx: ContextoRegra):
     itens = [det.find("{*}imposto/{*}IBSCBS/{*}gEstornoCred") for det in ctx.doc.todos("n:det")]
     for cod, campo in (("1176", "vIBSEstCred"), ("1177", "vCBSEstCred")):
         v = _dec(tot, "{*}" + campo)
-        soma = sum((_dec(e, "{*}" + campo) or _ZERO for e in itens if e is not None), _ZERO)
+        try:
+            soma = sum((parcela(e.find("{*}" + campo)) for e in itens if e is not None), _ZERO)
+        except ValorIlegivel:
+            continue
         if v is not None and abs(v - soma) > _TOL:
             yield ctx.achado_rejeicao(cod, tot.find("{*}" + campo), detalhe=f"informado {v}, soma dos itens {soma}")
 
@@ -191,7 +194,7 @@ def total_credito_presumido(ctx: ContextoRegra):
         v = _dec(el.getparent(), "{*}vCredPres") if el is not None else None
         if v is None:
             continue
-        soma = sum((_dec(g, "{*}vCredPres") or _ZERO for g in
+        soma = sum((parcela(g.find("{*}vCredPres")) for g in
                     (det.find(f"{{*}}imposto/{{*}}IBSCBS/{{*}}gCredPresOper/{{*}}{item}") for det in ctx.doc.todos("n:det"))
                     if g is not None), _ZERO)
         if abs(v - soma) > _TOL:
