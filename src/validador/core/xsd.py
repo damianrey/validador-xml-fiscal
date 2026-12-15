@@ -51,6 +51,20 @@ def traduzir_erro_xsd(msg: str) -> str:
     return limpa
 
 
+_DSIG = "{http://www.w3.org/2000/09/xmldsig#}Signature"
+_SO_ASSINATURA = re.compile(r"Missing child element\(s\)\. Expected is (?:one of )?\( (.+?) \)")
+_ESPERADO_PRE_ASSINATURA = {"Signature", "infNFeSupl", "infCTeSupl"}
+
+
+def falta_so_assinatura(mensagem: str) -> bool:
+    """True se o erro do XSD é só a ausência de Signature (e do Supl, que a antecede no schema)."""
+    m = _SO_ASSINATURA.search(_NS.sub("", mensagem))
+    if not m:
+        return False
+    esperados = {x.split(":")[-1].strip() for x in m.group(1).split(",")}
+    return "Signature" in esperados and esperados <= _ESPERADO_PRE_ASSINATURA
+
+
 def validar_xsd(arvore: etree._ElementTree, info: InfoDocumento,
                 pacote: PacoteSchemas) -> list[Achado]:
     arquivo = pacote.xsd_raiz.get(info.mensagem_xsd)
@@ -61,6 +75,7 @@ def validar_xsd(arvore: etree._ElementTree, info: InfoDocumento,
     schema = _schema(str((pacote.diretorio / arquivo).resolve()))
     schema.validate(arvore)
     achados = []
+    sem_assinatura = next(arvore.getroot().iter(_DSIG), None) is None
     for err in schema.error_log:
         xpath = None
         try:
@@ -69,6 +84,13 @@ def validar_xsd(arvore: etree._ElementTree, info: InfoDocumento,
                 xpath = xpath_legivel(achados_el[0])
         except etree.XPathError:
             pass
+        if sem_assinatura and falta_so_assinatura(err.message):
+            # XML ainda não assinado (uso antes da transmissão): informativo, não é rejeição
+            achados.append(Achado(
+                Severidade.INFO, Camada.XSD,
+                "Assinatura digital (e infNFeSupl/infCTeSupl) ainda ausente: esperado antes da assinatura e da transmissão",
+                f"{arquivo} ({pacote.pl_id})", detalhe=err.message, xpath=xpath, linha=err.line))
+            continue
         achados.append(Achado(
             Severidade.ERRO, Camada.XSD, traduzir_erro_xsd(err.message),
             f"{arquivo} ({pacote.pl_id})", codigo_rejeicao="225", detalhe=err.message,

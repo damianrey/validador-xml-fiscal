@@ -88,3 +88,13 @@ def test_mensagem_sem_schema_no_pacote():
 ])
 def test_traduzir_erro_xsd(bruto, esperado):
     assert esperado in traduzir_erro_xsd(bruto)
+
+
+def test_falta_so_a_assinatura_nao_e_erro():
+    from validador.core.xsd import falta_so_assinatura
+    base = "Element '{http://www.portalfiscal.inf.br/nfe}NFe': Missing child element(s). Expected is "
+    assert falta_so_assinatura(base + "one of ( {http://www.portalfiscal.inf.br/nfe}infNFeSupl, {http://www.w3.org/2000/09/xmldsig#}Signature ).")
+    assert falta_so_assinatura(base + "( {http://www.w3.org/2000/09/xmldsig#}Signature ).")
+    # outro elemento obrigatório faltando continua sendo erro
+    assert not falta_so_assinatura(base.replace("NFe", "ide") + "( {http://www.portalfiscal.inf.br/nfe}cUF ).")
+    assert not falta_so_assinatura("Element 'x': This element is not expected.")
