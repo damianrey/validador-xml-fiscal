@@ -27,7 +27,10 @@ def test_nfe_minima_roda_sem_excecao_e_com_mensagens_legiveis(amb):
     xsd = [a for a in r.achados if a.camada == Camada.XSD]
     assert r.pacote_id == "PL_010i_v1.02"
     assert xsd, "a NF-e mínima da fábrica não é válida no schema oficial; esperado ao menos um erro"
-    assert all(a.mensagem and a.linha and a.codigo_rejeicao == "225" for a in xsd)
+    erros = [a for a in xsd if a.severidade == Severidade.ERRO]
+    assert erros and all(a.mensagem and a.linha and a.codigo_rejeicao == "225" for a in erros)
+    # ausência de Signature/infNFeSupl (XML pré-assinatura) é só informativa, sem código de rejeição
+    assert all(a.severidade == Severidade.INFO and a.codigo_rejeicao is None for a in xsd if a not in erros)
     assert not any("Erro interno" in a.mensagem for a in r.achados)
     assert any("vigência não confirmada" in a.mensagem for a in r.achados)
 
