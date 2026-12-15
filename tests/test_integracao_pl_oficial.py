@@ -52,3 +52,18 @@ def test_pacote_de_cte_compilado_e_selecionavel(amb):
     pac, ach = amb.registro.selecionar("cte", "4.00", date(2026, 12, 10))
     assert pac is not None and set(pac.xsd_raiz) == {"CTe", "cteProc"}
     assert (pac.diretorio / pac.xsd_raiz["CTe"]).exists()
+
+
+def test_regras_ignoradas_por_vigencia_sao_listadas_e_dh_emi_simula(amb):
+    from datetime import datetime, timedelta, timezone
+    xml = montar_nfe(dh_emi="2026-12-15T10:00:00-03:00")
+    r = v.validar_bytes(xml, Path("a.xml"), amb)
+    ign = [a for a in r.achados if "não foram aplicadas" in a.mensagem]
+    assert len(ign) == 1 and ign[0].severidade == Severidade.INFO
+    assert "NFE-RTC-VNFTOT (a partir de 2027-04-26" in ign[0].detalhe and "1094" in ign[0].detalhe
+    # simulando 2027-06-01 as regras RTC entram e não há mais a regra de 26/04/2027 na lista
+    sim = datetime(2027, 6, 1, 12, tzinfo=timezone(timedelta(hours=-3)))
+    r2 = v.validar_bytes(xml, Path("a.xml"), amb, dh_emi=sim)
+    assert any("dhEmi simulada" in a.mensagem for a in r2.achados) and r2.dh_emi == sim
+    det2 = next((a.detalhe for a in r2.achados if "não foram aplicadas" in a.mensagem), "") or ""
+    assert "NFE-RTC-VNFTOT" not in det2

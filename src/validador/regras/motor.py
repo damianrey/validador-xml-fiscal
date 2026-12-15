@@ -144,6 +144,17 @@ def _aplica(meta: MetaRegra, doc: DocumentoFiscal) -> bool:
     return ini <= d and (fim is None or d <= fim)
 
 
+def regras_ignoradas_por_vigencia(doc: DocumentoFiscal,
+                                  regras: list[tuple[MetaRegra, FuncaoRegra]] | None = None) -> list[MetaRegra]:
+    """Regras do mesmo documento/modelo que não rodaram só porque a dhEmi está fora da vigência."""
+    ignoradas = []
+    for meta, _ in sorted(REGRAS if regras is None else regras, key=lambda r: r[0].ordem):
+        info = doc.info
+        if info.documento in meta.documentos and info.modelo in meta.modelos and not _aplica(meta, doc):
+            ignoradas.append(meta)
+    return ignoradas
+
+
 def executar_regras(doc: DocumentoFiscal, tabelas: Tabelas,
                     regras: list[tuple[MetaRegra, FuncaoRegra]] | None = None) -> list[Achado]:
     achados: list[Achado] = []

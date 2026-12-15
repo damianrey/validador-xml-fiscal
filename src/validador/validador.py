@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from lxml import etree
@@ -24,7 +24,8 @@ from .core.documento import DocumentoFiscal
 from .core.leitura import ler_xml
 from .core.protocolo import verificar_protocolo
 from .core.xsd import validar_xsd
-from .regras.motor import VERSAO_REGRAS, carregar_regras, executar_regras, provavel_rejeicao
+from .regras.motor import (VERSAO_REGRAS, carregar_regras, executar_regras, provavel_rejeicao,
+                           regras_ignoradas_por_vigencia)
 
 
 @dataclass
@@ -64,7 +65,25 @@ class Ambiente:
         return resultados
 
 
-def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
+def _achado_ignoradas(doc: DocumentoFiscal) -> Achado | None:
+    ign = regras_ignoradas_por_vigencia(doc)
+    if not ign or doc.info.dh_emi is None:
+        return None
+    data = doc.info.dh_emi.date().isoformat()
+    linhas = []
+    for m in ign:
+        ini, fim = m.vigencia
+        cods = ", ".join(sorted(m.codigos | ({m.codigo_rejeicao} if m.codigo_rejeicao else set())))
+        periodo = f"a partir de {ini.isoformat()}" if ini > doc.info.dh_emi.date() else f"até {fim.isoformat() if fim else '?'}"
+        linhas.append(f"{m.id} ({periodo}{'; rejeições ' + cods if cods else ''})")
+    return Achado(
+        Severidade.INFO, Camada.REGRA,
+        f"{len(ign)} regras não foram aplicadas porque a dhEmi ({data}) está fora da vigência delas "
+        f"(use --dh-emi para simular outra data)",
+        "Vigência das regras", detalhe="\n".join(linhas))
+
+
+def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente, dh_emi: datetime | None = None) -> None:
     arvore, ach = ler_xml(conteudo)
     res.achados.extend(ach)
     if arvore is None:
@@ -73,6 +92,13 @@ def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
     res.achados.extend(ach)
     if info is None:
         return
+    if dh_emi is not None:
+        # simulação: toda a avaliação por data (schemas, regras, certificado, protocolo) usa esta dhEmi
+        res.achados.append(Achado(
+            Severidade.INFO, Camada.DETECCAO,
+            f"dhEmi simulada: {dh_emi.isoformat()} (no XML: {info.dh_emi.isoformat() if info.dh_emi else 'ausente'}); "
+            f"achados de coerência da chave/AAMM com a dhEmi são esperados", "Opção --dh-emi"))
+        info.dh_emi = dh_emi
     doc = DocumentoFiscal(info)
     res.tipo, res.modelo, res.chave, res.dh_emi = (
         str(info.tipo).removesuffix("_PROC"), info.modelo, info.chave, info.dh_emi)
@@ -92,6 +118,8 @@ def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
         res.pacote_id = pacote.pl_id
         res.achados.extend(validar_xsd(arvore, info, pacote))
     res.achados.extend(executar_regras(doc, amb.tabelas))
+    if (ign := _achado_ignoradas(doc)) is not None:
+        res.achados.append(ign)
     ass, ach = verificar_assinatura(info)
     res.achados.extend(ach)
     if ass.presente and ass.certificado is not None:
@@ -107,32 +135,34 @@ def _pipeline(conteudo: bytes, res: ResultadoArquivo, amb: Ambiente) -> None:
     res.provavel_rejeicao = provavel_rejeicao(res.achados)
 
 
-def validar_bytes(conteudo: bytes, caminho: Path, amb: Ambiente) -> ResultadoArquivo:
+def validar_bytes(conteudo: bytes, caminho: Path, amb: Ambiente,
+                  dh_emi: datetime | None = None) -> ResultadoArquivo:
     res = ResultadoArquivo(caminho=caminho, versao_regras=VERSAO_REGRAS,
                            sha256=hashlib.sha256(conteudo).hexdigest())
     try:
-        _pipeline(conteudo, res, amb)
+        _pipeline(conteudo, res, amb, dh_emi)
     except Exception as e:  # noqa: BLE001 — nada pode derrubar o lote
         res.achados.append(Achado(Severidade.ERRO, Camada.LEITURA,
                                   f"Erro interno: {type(e).__name__}: {e}", "Validador"))
     return res
 
 
-def validar_arquivo(caminho: Path, amb: Ambiente) -> ResultadoArquivo:
+def validar_arquivo(caminho: Path, amb: Ambiente, dh_emi: datetime | None = None) -> ResultadoArquivo:
     try:
         conteudo = caminho.read_bytes()
     except OSError as e:
         return ResultadoArquivo(caminho, [Achado(
             Severidade.ERRO, Camada.LEITURA, f"Não foi possível ler o arquivo: {e}",
             "Leitura do arquivo")], versao_regras=VERSAO_REGRAS)
-    return validar_bytes(conteudo, caminho, amb)
+    return validar_bytes(conteudo, caminho, amb, dh_emi)
 
 
-def validar_pasta(pasta: Path, amb: Ambiente, recursivo: bool = False) -> Iterator[ResultadoArquivo]:
+def validar_pasta(pasta: Path, amb: Ambiente, recursivo: bool = False,
+                  dh_emi: datetime | None = None) -> Iterator[ResultadoArquivo]:
     varre = pasta.rglob("*") if recursivo else pasta.glob("*")
     for arq in sorted((p for p in varre if p.is_file() and p.suffix.lower() == ".xml"),
                       key=lambda p: str(p).lower()):
-        yield validar_arquivo(arq, amb)
+        yield validar_arquivo(arq, amb, dh_emi)
 
 
 def indicador_base(amb: Ambiente) -> str:

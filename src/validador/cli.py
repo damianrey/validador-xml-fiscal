@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .core.achado import ResultadoArquivo, Severidade
@@ -30,6 +31,17 @@ def _texto(r: ResultadoArquivo) -> str:
     return "\n".join(linhas)
 
 
+def _dh_emi(texto: str) -> datetime:
+    """AAAA-MM-DD (meio-dia, fuso -03:00) ou data/hora ISO completa."""
+    try:
+        if len(texto) == 10:
+            return datetime.fromisoformat(texto).replace(hour=12, tzinfo=timezone(timedelta(hours=-3)))
+        dh = datetime.fromisoformat(texto)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"data inválida: {texto!r} (use AAAA-MM-DD ou AAAA-MM-DDThh:mm:ss-03:00)") from None
+    return dh if dh.tzinfo else dh.replace(tzinfo=timezone(timedelta(hours=-3)))
+
+
 def _validar(args: argparse.Namespace) -> int:
     alvo = Path(args.alvo)
     if not alvo.exists():
@@ -38,8 +50,8 @@ def _validar(args: argparse.Namespace) -> int:
     amb = Ambiente.padrao()
     for arq, erro in amb.erros_importacao:
         print(f"Aviso: pacote {arq.name} não importado: {erro}", file=sys.stderr)
-    resultados = ([validar_arquivo(alvo, amb)] if alvo.is_file()
-                  else list(validar_pasta(alvo, amb, args.recursivo)))
+    resultados = ([validar_arquivo(alvo, amb, args.dh_emi)] if alvo.is_file()
+                  else list(validar_pasta(alvo, amb, args.recursivo, args.dh_emi)))
     if args.formato == "json":
         print(json.dumps([r.para_dict() for r in resultados], ensure_ascii=False, indent=2))
     else:
@@ -89,6 +101,9 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("alvo")
     v.add_argument("--recursivo", action="store_true")
     v.add_argument("--formato", choices=("texto", "json"), default="texto")
+    v.add_argument("--dh-emi", dest="dh_emi", type=_dh_emi, metavar="DATA",
+                   help="simula a data de emissão (AAAA-MM-DD ou ISO completo) para avaliar vigência de "
+                        "schemas e regras, sem editar o XML")
     v.set_defaults(func=_validar)
     b = sub.add_parser("base", help="lista os pacotes de schemas instalados")
     b.set_defaults(func=_base)
