@@ -115,3 +115,21 @@ def test_exporta_355_356_814_nfce_grupos_762_763_resptec_973():
     assert set(codigos(rodar(_depois_total(montar_nfe(modelo="65"), "<compra><xPed>1</xPed></compra><cana><safra>2026</safra></cana>"), *IDS))) == {"762", "763"}
     rt = "<infRespTec><CNPJ>11111111111111</CNPJ><xContato>A</xContato><email>a@b.c</email><fone>11999999999</fone></infRespTec>"
     assert codigos(rodar(_depois_total(montar_nfe(), rt), *IDS)) == ["973"]
+
+
+def _com_pag(vnftot: str | None, vpag: str, vtroco: str = ""):
+    x = montar_nfe()  # vNF = 20.00
+    if vnftot:
+        x = com(x, ("</total>", f"<vNFTot>{vnftot}</vNFTot></total>"))
+    pag = f"<pag><detPag><tPag>01</tPag><vPag>{vpag}</vPag></detPag>{vtroco}</pag>"
+    return com(x, ("</total>", "</total>" + pag))
+
+
+def test_pagamento_com_vnftot_compara_com_vnftot_866_869():
+    # sem vNFTot: comportamento antigo (compara com vNF)
+    assert codigos(rodar(_com_pag(None, "25.00"), "NFE-PAG")) == ["866"]
+    # com vNFTot (RTC): vPag = vNFTot não é excesso de pagamento
+    assert rodar(_com_pag("25.00", "25.00"), "NFE-PAG") == []
+    assert codigos(rodar(_com_pag("25.00", "30.00"), "NFE-PAG")) == ["866"]
+    assert rodar(_com_pag("25.00", "30.00", "<vTroco>5.00</vTroco>"), "NFE-PAG") == []
+    assert codigos(rodar(_com_pag("25.00", "30.00", "<vTroco>4.00</vTroco>"), "NFE-PAG")) == ["869"]

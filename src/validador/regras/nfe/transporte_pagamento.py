@@ -124,12 +124,15 @@ def cobranca_nfce(ctx: ContextoRegra):
 # --- pagamento ----------------------------------------------------------------------------------
 @regra(id="NFE-PAG", codigo_rejeicao=None,
        codigos=("391", "436", "437", "857", "865", "866", "869", "871", "899", "904"),
-       documentos=_DOCS, modelos=_AMBOS, vigencia=_VIG, ordem=774, fonte="MOC 7.0 Anexo I YA02..YA09 (NT 2016.002, 2020.006)")
+       documentos=_DOCS, modelos=_AMBOS, vigencia=_VIG, ordem=774, fonte="MOC 7.0 Anexo I YA02..YA09 (NT 2016.002, 2020.006); NT 2025.002 v1.61 YA03-10/20, YA09-10 (vNFTot)")
 def pagamento(ctx: ContextoRegra):
     pag = _el(ctx, "n:pag")
     exigir(pag)
     modelo, fin = ctx.doc.info.modelo, ctx.doc.texto("n:ide/n:finNFe")
     vnf = _d(_el(ctx, "n:total/n:ICMSTot"), "vNF")
+    # NT 2025.002 (YA03-20/YA09-10): com vNFTot informado, o total da nota para o pagamento é o vNFTot (com IBS/CBS/IS)
+    base = _d(_el(ctx, "n:total"), "vNFTot")
+    base = vnf if base is None else base
     soma = _Z
     for dp in pag.findall("{*}detPag"):
         tp, v = _t(dp, "tPag"), _d(dp, "vPag")
@@ -152,13 +155,13 @@ def pagamento(ctx: ContextoRegra):
             yield ctx.achado_rejeicao("871", el)
     troco = _d(pag, "vTroco")
     sem_pagto = any(_t(dp, "tPag") == "90" for dp in pag.findall("{*}detPag"))
-    if vnf is None:
+    if base is None:
         return
-    if modelo == 65 and soma < vnf and fin not in ("3", "4") and not sem_pagto:
+    if modelo == 65 and soma < base and fin not in ("3", "4") and not sem_pagto:
         yield ctx.achado_rejeicao("865", pag)
-    if soma > vnf and troco is None:
+    if soma > base and troco is None:
         yield ctx.achado_rejeicao("866", pag)
-    if troco is not None and troco != soma - vnf:
+    if troco is not None and troco != soma - base:
         yield ctx.achado_rejeicao("869", pag.find("{*}vTroco"))
 
 
